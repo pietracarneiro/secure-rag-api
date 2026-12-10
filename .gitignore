@@ -7,5 +7,5 @@ storage/
 # Cache do pytest (gerado nos testes)
 .pytest_cache/
 
-# Arquivos locais do Claude Code (permissões pessoais)
-.claude/settings.local.json
+# Arquivos locais do Claude Code (skills e configurações)
+.claude/
