@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 .env
 storage/
+
+# Cache do pytest (gerado nos testes)
+.pytest_cache/
+
+# Arquivos locais do Claude Code (permissões pessoais)
+.claude/settings.local.json
