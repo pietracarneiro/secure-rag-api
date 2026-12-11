@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     generation_context_chars: int = 1600
     generation_max_tokens: int = 150
     generation_num_ctx: int = 1024
+    # Limite de pedidos por minuto (login: por IP; search e ask: por usuario).
+    login_rate_limit_per_minute: int = 10
+    search_rate_limit_per_minute: int = 30
+    ask_rate_limit_per_minute: int = 3  # o /ask usa a CPU por ate ~1 minuto
 
     model_config = SettingsConfigDict(
         env_file=".env",

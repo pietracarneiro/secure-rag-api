@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_user
+from app.core.rate_limit import limit_by_user, search_limiter
 from app.modules.auth.models import User
 from app.modules.documents import embeddings
 from app.modules.documents.embeddings import EmbeddingError
@@ -22,7 +23,11 @@ router = APIRouter(
 
 # "def" (e nao "async def"): a rota espera o Ollama e o banco, e o FastAPI roda
 # funcoes "def" numa pool de threads, sem travar as outras requisicoes.
-@router.post("", response_model=list[SearchResultResponse])
+@router.post(
+    "",
+    response_model=list[SearchResultResponse],
+    dependencies=[Depends(limit_by_user(search_limiter))],
+)
 def search(
     body: SearchRequest,
     db: Session = Depends(get_db),

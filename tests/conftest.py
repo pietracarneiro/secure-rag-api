@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
 from app.core.database import Base, engine  # noqa: E402
+from app.core.rate_limit import reset_all_limiters  # noqa: E402
 from app.modules.documents import embeddings  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.auth.models import User  # noqa: E402
@@ -41,6 +42,7 @@ def client(tmp_path, monkeypatch):
         "embed_texts",
         lambda texts: [[0.1] * embeddings.EMBEDDING_DIMENSIONS for _ in texts],
     )
+    reset_all_limiters()  # o limite de um teste nao pode afetar o proximo
     Base.metadata.drop_all(engine)
     # create_all nao usa as migrations, entao a extensao precisa existir antes.
     with engine.begin() as connection:

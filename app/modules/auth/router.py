@@ -6,6 +6,7 @@ from app.core.security import get_password_hash, verify_password, create_access_
 from app.modules.auth.models import User
 from app.modules.auth.schemas import UserCreate, UserResponse, Token
 from app.core.deps import get_current_user
+from app.core.rate_limit import limit_by_ip, login_limiter
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -22,7 +23,7 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
     db.refresh(new_user)
     return new_user
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=Token, dependencies=[Depends(limit_by_ip(login_limiter))])
 def login_user(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     # 1. Procura o usuário pelo e-mail (que o FastAPI chama de username no form)
     user = db.query(User).filter(User.email == form_data.username).first()

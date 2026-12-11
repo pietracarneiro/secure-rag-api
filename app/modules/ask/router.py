@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_user
+from app.core.rate_limit import ask_limiter, limit_by_user
 from app.modules.ask import generation
 from app.modules.ask.generation import GenerationError
 from app.modules.ask.prompt import build_prompt
@@ -39,7 +40,7 @@ def _remove_invalid_markers(answer: str, valid_count: int) -> str:
 
 
 # "def": a rota espera o Ollama (busca e geracao) e o banco, entao roda na pool de threads.
-@router.post("", response_model=AskResponse)
+@router.post("", response_model=AskResponse, dependencies=[Depends(limit_by_user(ask_limiter))])
 def ask(
     body: AskRequest,
     db: Session = Depends(get_db),
