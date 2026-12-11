@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     # Ollama local, usado para gerar os embeddings. O padrao serve para o dia a dia.
     ollama_base_url: str = "http://localhost:11434"
     embedding_model: str = "bge-m3"
+    # Abaixo disso o chunk nao e considerado parecido (medido com documentos em pt-BR).
+    search_min_similarity: float = 0.55
 
     model_config = SettingsConfigDict(
         env_file=".env",
