@@ -1,11 +1,19 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from uuid import UUID
 from datetime import datetime
+from app.core.security import BCRYPT_MAX_BYTES
 
 # O que o usuário PRECISA ENVIAR para se registrar
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > BCRYPT_MAX_BYTES:
+            raise ValueError(f"A senha pode ter no máximo {BCRYPT_MAX_BYTES} bytes.")
+        return value
 
 # O que a API vai RETORNAR para o usuário
 class UserResponse(BaseModel):

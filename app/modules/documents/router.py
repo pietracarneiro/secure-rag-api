@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.modules.auth.models import User
-from app.modules.auth.router import get_current_user
+from app.core.deps import get_current_user
 from app.modules.documents.models import Document, DocumentStatus
 from app.modules.documents.schemas import DocumentResponse
 

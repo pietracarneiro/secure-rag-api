@@ -1,10 +1,13 @@
 from functools import lru_cache
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     database_url: str
+    # Sem valor padrao: a aplicacao nao sobe se o segredo faltar.
+    jwt_secret_key: SecretStr = Field(min_length=32)
     storage_dir: str = "storage"
 
     model_config = SettingsConfigDict(
@@ -12,6 +15,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,  # nao imprime segredos em erros de validacao
     )
 
 

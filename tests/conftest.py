@@ -20,9 +20,11 @@ if not (make_url(TEST_DATABASE_URL).database or "").endswith("_test"):
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.modules.auth.models import User  # noqa: E402
 
 
 @pytest.fixture
@@ -42,6 +44,19 @@ def user_credentials(client):
     response = client.post("/auth/register", json=credentials)
     assert response.status_code == 201
     return credentials
+
+
+@pytest.fixture
+def deactivate_user(user_credentials):
+    """Devolve uma funcao que desativa o usuario direto no banco."""
+
+    def _deactivate():
+        with Session(engine) as db:
+            user = db.query(User).filter(User.email == user_credentials["email"]).one()
+            user.is_active = False
+            db.commit()
+
+    return _deactivate
 
 
 @pytest.fixture
