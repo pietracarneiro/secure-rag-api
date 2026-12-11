@@ -4,6 +4,7 @@ import os
 
 import pytest
 from dotenv import dotenv_values
+from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL") or dotenv_values(".env").get(
@@ -34,6 +35,9 @@ def client(tmp_path, monkeypatch):
     # Os uploads dos testes vao para uma pasta temporaria, nao para a real.
     monkeypatch.setattr(settings, "storage_dir", str(tmp_path))
     Base.metadata.drop_all(engine)
+    # create_all nao usa as migrations, entao a extensao precisa existir antes.
+    with engine.begin() as connection:
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(engine)
     with TestClient(app) as test_client:
         yield test_client  # o teste roda aqui

@@ -17,6 +17,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+from pgvector.sqlalchemy import Vector
 
 from app.core.database import Base
 
@@ -169,6 +170,12 @@ class DocumentChunk(Base):
     content = Column(
         Text,
         nullable=False,
+    )
+
+    # Vetor do bge-m3 (1024 numeros). Nulo ate a Etapa 4 gerar os embeddings.
+    embedding = Column(
+        Vector(1024),
+        nullable=True,
     )
 
     document = relationship(
