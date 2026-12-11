@@ -4,6 +4,22 @@ API em FastAPI para **perguntar coisas sobre os seus próprios documentos** (`.t
 
 Projeto de estudo e portfólio. Está funcional, mas tem limites conhecidos (veja [Limitações](#limitações)).
 
+## Exemplo no Swagger
+
+Testado na documentação interativa (`/docs`) com um PDF de cartilha sobre vazamento de dados, que não está no repositório.
+
+**Pergunta com resposta nos documentos:** "O que faço se minhas senhas forem vazadas?"
+
+![Resposta da API com três fontes, cada uma com arquivo e página](docs/img/ask-resposta-encontrada.png)
+
+A resposta cita os trechos por número (`[1]`, `[3]`), e a lista `sources` diz de qual arquivo e página cada um veio.
+
+**Pergunta fora dos documentos:** "Como fazer um bolo?"
+
+![Resposta "Nao encontrei isso nos seus documentos" com a lista de fontes vazia](docs/img/ask-sem-resposta.png)
+
+Sem trecho parecido, a API responde que não encontrou, sem chamar o modelo e sem inventar nada.
+
 ## Destaques
 
 - **Isolamento por usuário na própria consulta SQL.** O id da pessoa vem do token (JWT), nunca do corpo da requisição, e o filtro está dentro da busca por similaridade.
