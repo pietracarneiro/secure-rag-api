@@ -167,9 +167,14 @@
       <p>Usuário logado envia um arquivo <code>.txt</code> ou <code>.pdf</code>. O sistema guarda o arquivo, extrai o texto, o divide em pedaços (<i>chunks</i>) e gera o <i>embedding</i> de cada um.</p>
     </div>
     <div class="card">
+      <span class="tag" style="background: var(--green)">Já funciona</span>
+      <h3>🔎 Busca por similaridade</h3>
+      <p>Usuário logado faz uma pergunta em <code>POST /search</code> e recebe os trechos dos <b>próprios</b> documentos que mais se parecem com ela, com documento, página e similaridade. A pergunta é transformada em vetor pelo <code>bge-m3</code>, que roda no Ollama, na própria máquina.</p>
+    </div>
+    <div class="card">
       <span class="tag" style="background: var(--orange)">Ainda não existe</span>
-      <h3>🤖 Busca com IA (RAG)</h3>
-      <p>O nome do projeto aponta para isso: perguntar coisas sobre os documentos. Os chunks já são salvos e já ganham embedding (gerado pelo modelo <code>bge-m3</code> rodando no Ollama, na própria máquina), mas <b>ainda não há</b> busca por similaridade nem respostas.</p>
+      <h3>🤖 Respostas com IA (RAG)</h3>
+      <p>O nome do projeto aponta para isso: perguntar coisas sobre os documentos e receber uma <b>resposta escrita</b>, citando documento e página. Hoje a busca devolve os trechos, mas <b>ainda não há</b> geração de resposta.</p>
     </div>
   </div>
 </section>
@@ -189,11 +194,15 @@ app/
 │   └── deps.py ........ <span class="c">confere quem está logado</span>
 └── modules/ ........... <span class="c">cada funcionalidade tem sua pasta</span>
     ├── auth/ .......... <span class="c">usuários: login e cadastro</span>
-    └── documents/ ..... <span class="c">documentos: upload e processamento</span>
-        ├── extraction.py .. <span class="c">tira o texto do .txt ou .pdf</span>
-        ├── chunking.py .... <span class="c">corta o texto em pedaços</span>
-        ├── embeddings.py .. <span class="c">pede ao Ollama o vetor de cada pedaço</span>
-        └── processing.py .. <span class="c">junta as etapas e salva no banco</span>
+    ├── documents/ ..... <span class="c">documentos: upload e processamento</span>
+    │   ├── extraction.py .. <span class="c">tira o texto do .txt ou .pdf</span>
+    │   ├── chunking.py .... <span class="c">corta o texto em pedaços</span>
+    │   ├── embeddings.py .. <span class="c">pede ao Ollama o vetor de cada pedaço</span>
+    │   └── processing.py .. <span class="c">junta as etapas e salva no banco</span>
+    └── search/ ........ <span class="c">busca: acha os trechos parecidos com a pergunta</span>
+        ├── service.py ..... <span class="c">a consulta ao banco, filtrada por usuário</span>
+        ├── schemas.py ..... <span class="c">o que a rota recebe e devolve</span>
+        └── router.py ...... <span class="c">a rota POST /search</span>
 alembic/ ............... <span class="c">histórico de mudanças do banco</span>
 docker-compose.yml ..... <span class="c">sobe o Postgres e o Redis</span>
 requirements.txt ....... <span class="c">lista das bibliotecas usadas</span>
@@ -225,6 +234,20 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <div class="arrow">↓</div>
     <div class="step"><div class="num">8</div><div><b>Termina</b><code>ready</code>, com os chunks salvos, ou <code>failed</code>, com uma mensagem de erro (por exemplo, PDF sem texto). Só depois de <code>ready</code> o sistema gera os embeddings, em lotes de 8. Se o Ollama estiver fora do ar, o documento continua <code>ready</code> e os chunks ficam sem vetor.</div></div>
   </div>
+
+  <h3 style="margin-top:28px">E quando alguém faz uma pergunta?</h3>
+  <p class="lead">Outro exemplo de ponta a ponta: <code>POST /search</code>.</p>
+  <div class="flow">
+    <div class="step"><div class="num">1</div><div><b>Cliente envia a pergunta</b>e o crachá (token). A pergunta tem de 1 a 500 caracteres, e dá para pedir de 1 a 10 resultados (padrão 4).</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">2</div><div><b>Confere quem é a pessoa</b>O id dela vem do token. Se o corpo do pedido trouxer um <code>user_id</code>, ele é ignorado.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">3</div><div><b>Transforma a pergunta em vetor</b>O Ollama gera os 1024 números da pergunta. Se ele estiver fora do ar, a resposta é 503, sem detalhes internos.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">4</div><div><b>Busca no banco</b>Numa só consulta: só chunks dos documentos <b>da pessoa</b>, prontos e com vetor, ordenados do mais parecido ao menos parecido.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">5</div><div><b>Aplica o corte e responde</b>Trechos com similaridade abaixo de 0,55 são descartados. A resposta traz documento, página, trecho e similaridade (nunca o vetor). Se nada passar do corte, a lista vem vazia.</div></div>
+  </div>
 </section>
 
 <!-- ============ 4. ROTAS ============ -->
@@ -237,6 +260,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <tr><td><span class="method post">POST</span> <code>/auth/login</code></td><td>Entrar e receber o token (conta desativada é recusada)</td><td>Não</td></tr>
     <tr><td><span class="method get">GET</span> <code>/auth/me</code></td><td>Ver os próprios dados</td><td>Sim</td></tr>
     <tr><td><span class="method post">POST</span> <code>/documents</code></td><td>Enviar um documento (.txt ou .pdf)</td><td>Sim</td></tr>
+    <tr><td><span class="method post">POST</span> <code>/search</code></td><td>Buscar, nos próprios documentos, os trechos parecidos com uma pergunta</td><td>Sim</td></tr>
     <tr><td><span class="method get">GET</span> <code>/</code></td><td>Mensagem de boas-vindas</td><td>Não</td></tr>
     <tr><td><span class="method get">GET</span> <code>/health</code></td><td>Ver se a API está no ar</td><td>Não</td></tr>
   </table>
@@ -251,7 +275,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--blue)">core</span>
       <h3>⚙️ config.py</h3>
       <p><b>Analogia:</b> o painel de configurações do carro.</p>
-      <p>Lê do <code>.env</code> o endereço do banco, a pasta de arquivos, o endereço do Ollama e o modelo de embedding (os dois últimos têm valor padrão) e a chave que assina o token (<code>JWT_SECRET_KEY</code>). A chave é obrigatória e tem no mínimo 32 caracteres: sem ela, a aplicação não sobe.</p>
+      <p>Lê do <code>.env</code> o endereço do banco, a pasta de arquivos, o endereço do Ollama, o modelo de embedding e o corte mínimo de similaridade da busca (esses três têm valor padrão) e a chave que assina o token (<code>JWT_SECRET_KEY</code>). A chave é obrigatória e tem no mínimo 32 caracteres: sem ela, a aplicação não sobe.</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--blue)">core</span>
@@ -329,6 +353,12 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <p>Extrai, corta, salva os chunks e atualiza o status, usando a própria sessão do banco. Depois chama a geração de embeddings, e uma falha nela não derruba o documento.</p>
     </div>
     <div class="card">
+      <span class="tag" style="background: var(--green)">search</span>
+      <h3>🔎 search/</h3>
+      <p><b>Analogia:</b> a bibliotecária que só procura na <i>sua</i> estante.</p>
+      <p>O <code>service.py</code> faz uma consulta só: junta os chunks com os documentos, filtra pelo dono, pelo status <code>ready</code> e por ter vetor, descarta o que está abaixo do corte e ordena pela distância de cosseno. O filtro por usuário está <b>dentro</b> do SQL, então chunks de outras pessoas nem saem do banco. O <code>router.py</code> recebe a pergunta, gera o vetor e chama o serviço usando o id do token.</p>
+    </div>
+    <div class="card">
       <span class="tag" style="background: var(--orange)">alembic</span>
       <h3>🏗️ alembic/</h3>
       <p><b>Analogia:</b> o histórico de reformas da casa.</p>
@@ -344,7 +374,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--purple)">tests</span>
       <h3>🧪 tests/</h3>
       <p><b>Analogia:</b> o fiscal que testa a máquina antes de liberar a venda.</p>
-      <p><code>conftest.py</code> prepara um banco de testes limpo a cada teste (e liga a extensão <code>vector</code>, porque os testes criam as tabelas sem passar pelas migrations). <code>test_embedding_column.py</code> confere que a coluna aceita 1024 números e recusa outro tamanho. <code>test_auth.py</code> confere cadastro, login e <code>/auth/me</code>, incluindo senhas fora da regra, conta desativada e tokens inválidos. Outros arquivos testam a extração, o corte, os chunks no banco, o processamento do upload e a geração de embeddings. Nenhum teste fala com o Ollama de verdade: ele é trocado por um falso. Os testes exigem <code>TEST_DATABASE_URL</code> num banco que termina em <code>_test</code>, porque apagam tabelas.</p>
+      <p><code>conftest.py</code> prepara um banco de testes limpo a cada teste (e liga a extensão <code>vector</code>, porque os testes criam as tabelas sem passar pelas migrations). <code>test_embedding_column.py</code> confere que a coluna aceita 1024 números e recusa outro tamanho. <code>test_auth.py</code> confere cadastro, login e <code>/auth/me</code>, incluindo senhas fora da regra, conta desativada e tokens inválidos. Outros arquivos testam a extração, o corte, os chunks no banco, o processamento do upload a geração de embeddings e a busca (com testes de que uma pessoa nunca vê chunks de outra). Nenhum teste fala com o Ollama de verdade: ele é trocado por um falso. Os testes exigem <code>TEST_DATABASE_URL</code> num banco que termina em <code>_test</code>, porque apagam tabelas.</p>
     </div>
   </div>
 </section>
@@ -367,6 +397,8 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <dt>Ollama</dt><dd>Programa que roda modelos de IA na própria máquina. Aqui ele gera os embeddings com o modelo <code>bge-m3</code>.</dd>
       <dt>Lote (batch)</dt><dd>Vários textos enviados numa só chamada. É mais rápido do que uma chamada por texto.</dd>
       <dt>pgvector</dt><dd>Extensão do Postgres que permite guardar essas listas numa coluna <code>vector</code> e, mais adiante, comparar uma com a outra.</dd>
+      <dt>Similaridade</dt><dd>Quanto dois textos se parecem em significado, de 0 (nada a ver) a 1 (iguais). É <code>1 - distância de cosseno</code>.</dd>
+      <dt>Corte mínimo</dt><dd>A similaridade mínima para um trecho aparecer na busca. Abaixo dela, o sistema prefere não devolver nada a devolver um trecho sem relação.</dd>
       <dt>Overlap</dt><dd>O trecho repetido entre um chunk e o próximo, para não perder o sentido no corte.</dd>
       <dt>Segundo plano</dt><dd>Trabalho feito depois que a API já respondeu (<code>BackgroundTasks</code>).</dd>
       <dt>UUID</dt><dd>Um código aleatório e único, como <code>3f2a…</code>, usado no lugar de 1, 2, 3.</dd>
@@ -390,6 +422,8 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <li><span class="sev low">BAIXO</span><b>Chave antiga no histórico do git</b>. Ela não é mais usada e não deve ser reaproveitada.</li>
       <li><span class="sev mid">MÉDIO</span><b>Processamento pode ficar preso</b>. Se o servidor cair no meio, o documento permanece em <code>pending</code> ou <code>processing</code>.</li>
       <li><span class="sev mid">MÉDIO</span><b>Documento <code>ready</code> pode estar sem embeddings</b>. Se o Ollama estiver fora do ar no upload, os chunks ficam sem vetor, e ainda não há rota para gerá-los depois.</li>
+      <li><span class="sev mid">MÉDIO</span><b>Busca sem limite de requisições</b>. Cada pergunta usa o Ollama por alguns segundos de CPU, e hoje não há limite por pessoa.</li>
+      <li><span class="sev low">BAIXO</span><b>O corte de 0,55 foi medido com um só PDF</b>. Um chunk que mistura vários assuntos pode ficar abaixo do corte e não aparecer, mesmo estando no documento. Vale reavaliar com mais documentos.</li>
       <li><span class="sev low">BAIXO</span><b>Extração de PDF imperfeita</b>. Letras decorativas podem sair separadas, palavras compostas quebradas no fim da linha perdem o hífen e PDF escaneado falha (não há OCR).</li>
     </ul>
   </div>
@@ -397,7 +431,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <div class="card" style="margin-top:16px">
     <h3>Ainda não existe</h3>
     <ul class="clean">
-      <li>O restante do <b>RAG</b>: busca por similaridade (só nos chunks do próprio usuário) e respostas com citação.</li>
+      <li>O restante do <b>RAG</b>: gerar a resposta a partir dos trechos achados, com citação de documento e página.</li>
       <li>Rota ou rotina para <b>reprocessar</b> os chunks que ficaram sem embedding.</li>
       <li>Rota para <b>listar</b> os próprios documentos ou ver o status deles.</li>
       <li>Uso do <b>Redis</b> pelo código.</li>
@@ -420,6 +454,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <li><b>main.py</b>: como tudo é ligado.</li>
     <li><b>documents/models.py</b> e <b>router.py</b>: o fluxo de upload.</li>
     <li><b>extraction.py</b>, <b>chunking.py</b>, <b>embeddings.py</b> e <b>processing.py</b>: o que acontece depois do upload.</li>
+    <li><b>search/service.py</b>, <b>schemas.py</b> e <b>router.py</b>: como uma pergunta vira uma lista de trechos.</li>
     <li><b>alembic/versions/</b>: como o banco foi montado.</li>
   </ol>
 
@@ -439,7 +474,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
 
 </main>
 
-<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 4b71240.</footer>
+<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 9c9a1d9.</footer>
 
 </body>
 </html>
