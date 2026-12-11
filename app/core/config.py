@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     # Sem valor padrao: a aplicacao nao sobe se o segredo faltar.
     jwt_secret_key: SecretStr = Field(min_length=32)
     storage_dir: str = "storage"
+    # Ollama local, usado para gerar os embeddings. O padrao serve para o dia a dia.
+    ollama_base_url: str = "http://localhost:11434"
+    embedding_model: str = "bge-m3"
 
     model_config = SettingsConfigDict(
         env_file=".env",

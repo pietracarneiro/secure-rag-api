@@ -7,6 +7,7 @@ from pathlib import Path
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.modules.documents.chunking import chunk_pages
+from app.modules.documents.embeddings import EmbeddingError, embed_pending_chunks
 from app.modules.documents.extraction import ExtractionError, extract_pages
 from app.modules.documents.models import Document, DocumentChunk, DocumentStatus
 
@@ -40,6 +41,24 @@ def process_document(document_id: uuid.UUID) -> None:
         except Exception:
             logger.exception("Failed to process document %s", document_id)
             _mark_as_failed(db, document, "Erro inesperado ao processar o documento.")
+            return
+
+        _embed_chunks(db, document_id)
+
+
+def _embed_chunks(db, document_id: uuid.UUID) -> None:
+    """Gera os embeddings sem derrubar o documento: se falhar, ele segue "ready".
+
+    Os chunks sem vetor continuam com embedding nulo e podem ser refeitos depois.
+    """
+    try:
+        embed_pending_chunks(db, document_id=document_id)
+    except EmbeddingError as error:
+        db.rollback()
+        logger.warning("Embeddings pendentes para o documento %s: %s", document_id, error)
+    except Exception:
+        db.rollback()
+        logger.exception("Falha inesperada ao gerar embeddings do documento %s", document_id)
 
 
 def _mark_as_failed(db, document: Document, message: str) -> None:

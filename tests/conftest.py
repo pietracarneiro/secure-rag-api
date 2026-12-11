@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
 from app.core.database import Base, engine  # noqa: E402
+from app.modules.documents import embeddings  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.auth.models import User  # noqa: E402
 
@@ -34,6 +35,12 @@ def client(tmp_path, monkeypatch):
     """Entrega um cliente HTTP com o banco vazio a cada teste."""
     # Os uploads dos testes vao para uma pasta temporaria, nao para a real.
     monkeypatch.setattr(settings, "storage_dir", str(tmp_path))
+    # Nenhum teste fala com o Ollama de verdade: ele e lento e pode estar desligado.
+    monkeypatch.setattr(
+        embeddings,
+        "embed_texts",
+        lambda texts: [[0.1] * embeddings.EMBEDDING_DIMENSIONS for _ in texts],
+    )
     Base.metadata.drop_all(engine)
     # create_all nao usa as migrations, entao a extensao precisa existir antes.
     with engine.begin() as connection:

@@ -5,8 +5,9 @@ from pypdf import PdfWriter
 from sqlalchemy.orm import Session
 
 from app.core.database import engine
-from app.modules.documents import processing
-from app.modules.documents.models import Document
+from app.modules.documents import embeddings, processing
+from app.modules.documents.embeddings import EmbeddingError
+from app.modules.documents.models import Document, DocumentChunk
 
 
 def upload(client, headers, filename, data, content_type):
@@ -64,3 +65,31 @@ def test_unexpected_error_ends_failed_without_leaking_details(
     status, error, contents = load_document(body["id"])
     assert (status, contents) == ("failed", [])
     assert error == "Erro inesperado ao processar o documento."
+
+
+def count_embedded_chunks(document_id):
+    with Session(engine) as db:
+        chunks = db.get(Document, uuid.UUID(document_id)).chunks
+        return sum(chunk.embedding is not None for chunk in chunks), len(chunks)
+
+
+def test_upload_generates_embeddings_for_the_chunks(client, auth_headers):
+    body = upload(client, auth_headers, "doc.txt", b"Um texto qualquer.", "text/plain")
+
+    assert load_document(body["id"])[0] == "ready"
+    assert count_embedded_chunks(body["id"]) == (1, 1)
+
+
+def test_ollama_failure_keeps_document_ready_without_embeddings(
+    client, auth_headers, monkeypatch
+):
+    def ollama_down(texts):
+        raise EmbeddingError("Nao foi possivel conectar ao Ollama.")
+
+    monkeypatch.setattr(embeddings, "embed_texts", ollama_down)
+
+    body = upload(client, auth_headers, "doc.txt", b"Um texto qualquer.", "text/plain")
+
+    status, error, contents = load_document(body["id"])
+    assert (status, error, contents) == ("ready", None, ["Um texto qualquer."])
+    assert count_embedded_chunks(body["id"]) == (0, 1)
