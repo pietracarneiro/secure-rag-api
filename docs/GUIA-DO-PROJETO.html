@@ -172,9 +172,9 @@
       <p>Usuário logado faz uma pergunta em <code>POST /search</code> e recebe os trechos dos <b>próprios</b> documentos que mais se parecem com ela, com documento, página e similaridade. A pergunta é transformada em vetor pelo <code>bge-m3</code>, que roda no Ollama, na própria máquina.</p>
     </div>
     <div class="card">
-      <span class="tag" style="background: var(--orange)">Ainda não existe</span>
+      <span class="tag" style="background: var(--green)">Já funciona</span>
       <h3>🤖 Respostas com IA (RAG)</h3>
-      <p>O nome do projeto aponta para isso: perguntar coisas sobre os documentos e receber uma <b>resposta escrita</b>, citando documento e página. Hoje a busca devolve os trechos, mas <b>ainda não há</b> geração de resposta.</p>
+      <p>Usuário logado pergunta em <code>POST /ask</code> e recebe uma <b>resposta escrita</b> a partir dos trechos dos <b>próprios</b> documentos, com a lista de fontes (número, arquivo e página). O modelo <code>qwen3.5:4b</code> roda no Ollama, na própria máquina. Se nenhum trecho for parecido o bastante, a API responde "não encontrei" sem nem chamar o modelo.</p>
     </div>
   </div>
 </section>
@@ -199,10 +199,15 @@ app/
     │   ├── chunking.py .... <span class="c">corta o texto em pedaços</span>
     │   ├── embeddings.py .. <span class="c">pede ao Ollama o vetor de cada pedaço</span>
     │   └── processing.py .. <span class="c">junta as etapas e salva no banco</span>
-    └── search/ ........ <span class="c">busca: acha os trechos parecidos com a pergunta</span>
-        ├── service.py ..... <span class="c">a consulta ao banco, filtrada por usuário</span>
+    ├── search/ ........ <span class="c">busca: acha os trechos parecidos com a pergunta</span>
+    │   ├── service.py ..... <span class="c">a consulta ao banco, filtrada por usuário</span>
+    │   ├── schemas.py ..... <span class="c">o que a rota recebe e devolve</span>
+    │   └── router.py ...... <span class="c">a rota POST /search</span>
+    └── ask/ ........... <span class="c">perguntas: busca os trechos e escreve a resposta</span>
+        ├── prompt.py ...... <span class="c">monta as instruções e os trechos numerados</span>
+        ├── generation.py .. <span class="c">pede ao Ollama a resposta do modelo</span>
         ├── schemas.py ..... <span class="c">o que a rota recebe e devolve</span>
-        └── router.py ...... <span class="c">a rota POST /search</span>
+        └── router.py ...... <span class="c">a rota POST /ask</span>
 alembic/ ............... <span class="c">histórico de mudanças do banco</span>
 docker-compose.yml ..... <span class="c">sobe o Postgres e o Redis</span>
 requirements.txt ....... <span class="c">lista das bibliotecas usadas</span>
@@ -248,6 +253,22 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <div class="arrow">↓</div>
     <div class="step"><div class="num">5</div><div><b>Aplica o corte e responde</b>Trechos com similaridade abaixo de 0,55 são descartados. A resposta traz documento, página, trecho e similaridade (nunca o vetor). Se nada passar do corte, a lista vem vazia.</div></div>
   </div>
+
+  <h3 style="margin-top:28px">E quando alguém quer uma resposta escrita?</h3>
+  <p class="lead">Mais um exemplo de ponta a ponta: <code>POST /ask</code>.</p>
+  <div class="flow">
+    <div class="step"><div class="num">1</div><div><b>Cliente envia a pergunta</b>e o crachá (token). Só o campo <code>question</code>, de 1 a 500 caracteres. Quantos trechos usar é decisão do servidor.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">2</div><div><b>Busca os trechos da pessoa</b>Mesmo caminho do <code>/search</code>: pergunta vira vetor, e a consulta só olha documentos de quem está logado, com o corte de 0,55.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">3</div><div><b>Nada parecido? Para aqui</b>A resposta é "não encontrei isso nos seus documentos", com lista de fontes vazia. O modelo nem é chamado, porque ele inventaria algo.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">4</div><div><b>Monta o prompt</b>Regras, trechos numerados <code>[1]</code>, <code>[2]</code>… dentro de um bloco marcado como <b>dado</b>, e a pergunta. Trechos que passam do orçamento (1600 caracteres) ficam de fora, começando pelos menos parecidos.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">5</div><div><b>O modelo escreve</b>Sem "raciocínio" escondido, temperatura 0 e limite de 150 tokens de resposta. Em CPU leva de 20 a 50 segundos.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">6</div><div><b>O código confere e carimba</b>Marcadores como <code>[7]</code>, sem trecho correspondente, são apagados. A lista de fontes (número, arquivo, página) vem do banco, não do modelo. Se o Ollama falhar, a resposta é 503 genérica.</div></div>
+  </div>
 </section>
 
 <!-- ============ 4. ROTAS ============ -->
@@ -261,6 +282,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <tr><td><span class="method get">GET</span> <code>/auth/me</code></td><td>Ver os próprios dados</td><td>Sim</td></tr>
     <tr><td><span class="method post">POST</span> <code>/documents</code></td><td>Enviar um documento (.txt ou .pdf)</td><td>Sim</td></tr>
     <tr><td><span class="method post">POST</span> <code>/search</code></td><td>Buscar, nos próprios documentos, os trechos parecidos com uma pergunta</td><td>Sim</td></tr>
+    <tr><td><span class="method post">POST</span> <code>/ask</code></td><td>Receber uma resposta escrita, com fontes, a partir dos próprios documentos</td><td>Sim</td></tr>
     <tr><td><span class="method get">GET</span> <code>/</code></td><td>Mensagem de boas-vindas</td><td>Não</td></tr>
     <tr><td><span class="method get">GET</span> <code>/health</code></td><td>Ver se a API está no ar</td><td>Não</td></tr>
   </table>
@@ -399,6 +421,9 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <dt>pgvector</dt><dd>Extensão do Postgres que permite guardar essas listas numa coluna <code>vector</code> e, mais adiante, comparar uma com a outra.</dd>
       <dt>Similaridade</dt><dd>Quanto dois textos se parecem em significado, de 0 (nada a ver) a 1 (iguais). É <code>1 - distância de cosseno</code>.</dd>
       <dt>Corte mínimo</dt><dd>A similaridade mínima para um trecho aparecer na busca. Abaixo dela, o sistema prefere não devolver nada a devolver um trecho sem relação.</dd>
+      <dt>Prompt</dt><dd>O texto enviado ao modelo: as regras, os trechos numerados e a pergunta.</dd>
+      <dt>Alucinação</dt><dd>Quando o modelo inventa uma resposta que soa certa. Por isso ele só recebe os trechos achados e, sem trechos, nem é chamado.</dd>
+      <dt>Prompt injection</dt><dd>Texto escondido num documento tentando dar ordens ao modelo. Os trechos entram marcados como dado, e o código remove as marcas de fechamento do bloco.</dd>
       <dt>Overlap</dt><dd>O trecho repetido entre um chunk e o próximo, para não perder o sentido no corte.</dd>
       <dt>Segundo plano</dt><dd>Trabalho feito depois que a API já respondeu (<code>BackgroundTasks</code>).</dd>
       <dt>UUID</dt><dd>Um código aleatório e único, como <code>3f2a…</code>, usado no lugar de 1, 2, 3.</dd>
@@ -422,7 +447,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <li><span class="sev low">BAIXO</span><b>Chave antiga no histórico do git</b>. Ela não é mais usada e não deve ser reaproveitada.</li>
       <li><span class="sev mid">MÉDIO</span><b>Processamento pode ficar preso</b>. Se o servidor cair no meio, o documento permanece em <code>pending</code> ou <code>processing</code>.</li>
       <li><span class="sev mid">MÉDIO</span><b>Documento <code>ready</code> pode estar sem embeddings</b>. Se o Ollama estiver fora do ar no upload, os chunks ficam sem vetor, e ainda não há rota para gerá-los depois.</li>
-      <li><span class="sev mid">MÉDIO</span><b>Busca sem limite de requisições</b>. Cada pergunta usa o Ollama por alguns segundos de CPU, e hoje não há limite por pessoa.</li>
+      <li><span class="sev mid">MÉDIO</span><b>Busca e perguntas sem limite de requisições</b>. Cada <code>/search</code> usa o Ollama por alguns segundos de CPU, e cada <code>/ask</code> por até cerca de um minuto. Hoje não há limite por pessoa.</li>
       <li><span class="sev low">BAIXO</span><b>O corte de 0,55 foi medido com um só PDF</b>. Um chunk que mistura vários assuntos pode ficar abaixo do corte e não aparecer, mesmo estando no documento. Vale reavaliar com mais documentos.</li>
       <li><span class="sev low">BAIXO</span><b>Extração de PDF imperfeita</b>. Letras decorativas podem sair separadas, palavras compostas quebradas no fim da linha perdem o hífen e PDF escaneado falha (não há OCR).</li>
     </ul>
@@ -431,7 +456,8 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <div class="card" style="margin-top:16px">
     <h3>Ainda não existe</h3>
     <ul class="clean">
-      <li>O restante do <b>RAG</b>: gerar a resposta a partir dos trechos achados, com citação de documento e página.</li>
+      <li><b>Streaming</b> da resposta (hoje ela vem inteira, depois de alguns segundos) e <b>histórico</b> de conversa.</li>
+      <li>Avaliação da <b>qualidade</b> das respostas e <b>limite de requisições</b> (Etapa 7).</li>
       <li>Rota ou rotina para <b>reprocessar</b> os chunks que ficaram sem embedding.</li>
       <li>Rota para <b>listar</b> os próprios documentos ou ver o status deles.</li>
       <li>Uso do <b>Redis</b> pelo código.</li>
@@ -455,6 +481,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <li><b>documents/models.py</b> e <b>router.py</b>: o fluxo de upload.</li>
     <li><b>extraction.py</b>, <b>chunking.py</b>, <b>embeddings.py</b> e <b>processing.py</b>: o que acontece depois do upload.</li>
     <li><b>search/service.py</b>, <b>schemas.py</b> e <b>router.py</b>: como uma pergunta vira uma lista de trechos.</li>
+    <li><b>ask/prompt.py</b>, <b>generation.py</b>, <b>schemas.py</b> e <b>router.py</b>: como os trechos viram uma resposta com fontes.</li>
     <li><b>alembic/versions/</b>: como o banco foi montado.</li>
   </ol>
 
@@ -474,7 +501,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
 
 </main>
 
-<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 9c9a1d9.</footer>
+<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 899e27e.</footer>
 
 </body>
 </html>
