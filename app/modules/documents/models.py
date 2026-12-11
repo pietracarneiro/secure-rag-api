@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -115,4 +116,62 @@ class Document(Base):
     owner = relationship(
         "User",
         back_populates="documents",
+    )
+
+    chunks = relationship(
+        "DocumentChunk",
+        back_populates="document",
+        order_by="DocumentChunk.chunk_index",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
+
+    # Tambem serve de indice para buscar os chunks de um documento.
+    __table_args__ = (
+        UniqueConstraint(
+            "document_id",
+            "chunk_index",
+            name="uq_document_chunks_document_id_chunk_index",
+        ),
+    )
+
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        nullable=False,
+    )
+
+    document_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey(
+            "documents.id",
+            name="fk_document_chunks_document_id_documents",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+    )
+
+    chunk_index = Column(
+        Integer,
+        nullable=False,
+    )
+
+    page_number = Column(
+        Integer,
+        nullable=True,  # .txt nao tem paginas
+    )
+
+    content = Column(
+        Text,
+        nullable=False,
+    )
+
+    document = relationship(
+        "Document",
+        back_populates="chunks",
     )

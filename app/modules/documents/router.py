@@ -2,7 +2,15 @@ import logging
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    HTTPException,
+    UploadFile,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -10,6 +18,7 @@ from app.core.database import get_db
 from app.modules.auth.models import User
 from app.core.deps import get_current_user
 from app.modules.documents.models import Document, DocumentStatus
+from app.modules.documents.processing import process_document
 from app.modules.documents.schemas import DocumentResponse
 
 
@@ -45,6 +54,7 @@ def _remove_file(path: Path) -> None:
     status_code=status.HTTP_201_CREATED,
 )
 async def create_document(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -155,6 +165,8 @@ async def create_document(
                 detail="Could not create the document",
             )
 
+        # Roda depois que a resposta for enviada.
+        background_tasks.add_task(process_document, document.id)
         return document
     finally:
         try:

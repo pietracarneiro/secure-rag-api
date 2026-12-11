@@ -22,14 +22,17 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from app.core.config import settings  # noqa: E402
 from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.auth.models import User  # noqa: E402
 
 
 @pytest.fixture
-def client():
+def client(tmp_path, monkeypatch):
     """Entrega um cliente HTTP com o banco vazio a cada teste."""
+    # Os uploads dos testes vao para uma pasta temporaria, nao para a real.
+    monkeypatch.setattr(settings, "storage_dir", str(tmp_path))
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with TestClient(app) as test_client:
