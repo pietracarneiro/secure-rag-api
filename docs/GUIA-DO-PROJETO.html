@@ -183,9 +183,10 @@
 app/
 ├── main.py ............ <span class="c">a "porta de entrada": liga tudo</span>
 ├── core/ .............. <span class="c">coisas usadas por todos</span>
-│   ├── config.py ...... <span class="c">lê o arquivo .env (senhas, endereços)</span>
+│   ├── config.py ...... <span class="c">lê o arquivo .env (segredos, endereços)</span>
 │   ├── database.py .... <span class="c">conexão com o banco de dados</span>
-│   └── security.py .... <span class="c">senha (hash) e crachá (JWT)</span>
+│   ├── security.py .... <span class="c">senha (hash) e crachá (JWT)</span>
+│   └── deps.py ........ <span class="c">confere quem está logado</span>
 └── modules/ ........... <span class="c">cada funcionalidade tem sua pasta</span>
     ├── auth/ .......... <span class="c">usuários: login e cadastro</span>
     └── documents/ ..... <span class="c">documentos: upload</span>
@@ -206,7 +207,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <div class="flow">
     <div class="step"><div class="num">1</div><div><b>Cliente envia o arquivo</b>e o crachá (token) no cabeçalho.</div></div>
     <div class="arrow">↓</div>
-    <div class="step"><div class="num">2</div><div><b>Confere quem é a pessoa</b>O token é validado e o usuário é encontrado no banco.</div></div>
+    <div class="step"><div class="num">2</div><div><b>Confere quem é a pessoa</b>O token é validado, o usuário é encontrado no banco e a conta precisa estar ativa.</div></div>
     <div class="arrow">↓</div>
     <div class="step"><div class="num">3</div><div><b>Confere o arquivo</b>Nome, extensão (.txt/.pdf), tipo e tamanho (máx. 10 MB). Arquivo vazio é recusado.</div></div>
     <div class="arrow">↓</div>
@@ -224,8 +225,8 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <p class="lead">Quem usa a API faz esses pedidos (rotas). Você pode testar no <b>/docs</b> do FastAPI.</p>
   <table>
     <tr><th>Pedido</th><th>Para que serve</th><th>Precisa de login?</th></tr>
-    <tr><td><span class="method post">POST</span> <code>/auth/register</code></td><td>Criar conta com e-mail e senha</td><td>Não</td></tr>
-    <tr><td><span class="method post">POST</span> <code>/auth/login</code></td><td>Entrar e receber o token</td><td>Não</td></tr>
+    <tr><td><span class="method post">POST</span> <code>/auth/register</code></td><td>Criar conta com e-mail e senha (mínimo de 8 caracteres, máximo de 72 bytes)</td><td>Não</td></tr>
+    <tr><td><span class="method post">POST</span> <code>/auth/login</code></td><td>Entrar e receber o token (conta desativada é recusada)</td><td>Não</td></tr>
     <tr><td><span class="method get">GET</span> <code>/auth/me</code></td><td>Ver os próprios dados</td><td>Sim</td></tr>
     <tr><td><span class="method post">POST</span> <code>/documents</code></td><td>Enviar um documento (.txt ou .pdf)</td><td>Sim</td></tr>
     <tr><td><span class="method get">GET</span> <code>/</code></td><td>Mensagem de boas-vindas</td><td>Não</td></tr>
@@ -242,7 +243,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--blue)">core</span>
       <h3>⚙️ config.py</h3>
       <p><b>Analogia:</b> o painel de configurações do carro.</p>
-      <p>Lê o endereço do banco e a pasta de arquivos do <code>.env</code>. A chave do token ainda <b>não</b> vem daqui (veja a seção 7).</p>
+      <p>Lê do <code>.env</code> o endereço do banco, a pasta de arquivos e a chave que assina o token (<code>JWT_SECRET_KEY</code>). A chave é obrigatória e tem no mínimo 32 caracteres: sem ela, a aplicação não sobe.</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--blue)">core</span>
@@ -260,6 +261,12 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       </ul>
     </div>
     <div class="card">
+      <span class="tag" style="background: var(--blue)">core</span>
+      <h3>🛂 deps.py</h3>
+      <p><b>Analogia:</b> o segurança na porta das salas restritas.</p>
+      <p>Tem o <code>get_current_user</code>, usado pelas rotas protegidas. Ele confere o crachá e se a conta continua ativa. Se algo falhar, responde 401.</p>
+    </div>
+    <div class="card">
       <span class="tag" style="background: var(--green)">auth</span>
       <h3>🧾 auth/models.py</h3>
       <p><b>Analogia:</b> a ficha da pessoa na tabela de usuários.</p>
@@ -269,13 +276,13 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--green)">auth</span>
       <h3>📋 auth/schemas.py</h3>
       <p><b>Analogia:</b> o formulário que pede e mostra os dados.</p>
-      <p>Define o que a API <i>recebe</i> e o que ela <i>devolve</i>. A senha <b>nunca</b> sai na resposta.</p>
+      <p>Define o que a API <i>recebe</i> e o que ela <i>devolve</i>. Também aplica a regra de senha no cadastro. A senha <b>nunca</b> sai na resposta de sucesso.</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--green)">auth</span>
       <h3>🚪 auth/router.py</h3>
       <p><b>Analogia:</b> a recepção.</p>
-      <p>Tem as rotas de cadastro, login e "quem sou eu". Também contém <code>get_current_user</code>, que confere o crachá em todas as rotas protegidas.</p>
+      <p>Tem as rotas de cadastro, login e "quem sou eu".</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--purple)">documents</span>
@@ -305,7 +312,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--purple)">tests</span>
       <h3>🧪 tests/</h3>
       <p><b>Analogia:</b> o fiscal que testa a máquina antes de liberar a venda.</p>
-      <p><code>conftest.py</code> prepara um banco de testes limpo a cada teste. <code>test_auth.py</code> confere cadastro, login e <code>/auth/me</code>. Os testes exigem <code>TEST_DATABASE_URL</code> num banco que termina em <code>_test</code>, porque apagam tabelas.</p>
+      <p><code>conftest.py</code> prepara um banco de testes limpo a cada teste. <code>test_auth.py</code> confere cadastro, login e <code>/auth/me</code>, incluindo senhas fora da regra, conta desativada e tokens inválidos. Os testes exigem <code>TEST_DATABASE_URL</code> num banco que termina em <code>_test</code>, porque apagam tabelas.</p>
     </div>
   </div>
 </section>
@@ -337,13 +344,11 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <div class="card alert">
     <h3>Pontos mais importantes</h3>
     <ul class="clean">
-      <li><span class="sev high">ALTO</span><b>A chave secreta está no código</b> (<code>security.py</code>). Quem vê o código consegue criar tokens falsos. Ela deveria vir do <code>.env</code>.</li>
-      <li><span class="sev high">ALTO</span><b>Usuário desativado ainda entra</b>. O sistema não confere o campo <code>is_active</code> ao validar o token.</li>
       <li><span class="sev mid">MÉDIO</span><b>Tipo de arquivo confiado no nome</b>. Um arquivo renomeado pode passar por PDF.</li>
-      <li><span class="sev mid">MÉDIO</span><b>Senha sem regra</b>. Aceita qualquer coisa, até uma letra.</li>
       <li><span class="sev mid">MÉDIO</span><b>Login sem limite de tentativas</b>. Dá para tentar senhas à vontade.</li>
       <li><span class="sev low">BAIXO</span><b>Cadastro revela e-mails existentes</b>. A mensagem "já cadastrado" permite descobrir contas.</li>
-      <li><span class="sev low">BAIXO</span><b>Token não pode ser cancelado</b> antes dos 30 minutos.</li>
+      <li><span class="sev low">BAIXO</span><b>Um token específico não pode ser cancelado</b> antes dos 30 minutos. Só desativar a conta bloqueia o acesso.</li>
+      <li><span class="sev low">BAIXO</span><b>Chave antiga no histórico do git</b>. Ela não é mais usada e não deve ser reaproveitada.</li>
       <li><span class="sev low">BAIXO</span><b>Poucos testes</b>. Só cobrem cadastro e login (<code>tests/test_auth.py</code>). Upload e banco ainda não têm testes.</li>
     </ul>
   </div>
@@ -368,6 +373,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <li><b>auth/models.py</b>: a tabela de usuários.</li>
     <li><b>security.py</b>: senha e crachá.</li>
     <li><b>auth/schemas.py</b>: o que entra e o que sai da API.</li>
+    <li><b>deps.py</b>: como o usuário logado é conferido.</li>
     <li><b>auth/router.py</b>: as rotas de login e cadastro.</li>
     <li><b>main.py</b>: como tudo é ligado.</li>
     <li><b>documents/models.py</b> e <b>router.py</b>: o fluxo de upload.</li>
@@ -377,7 +383,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <div class="card" style="margin-top:18px; border-color:#c9d6ff; background:#f3f6ff">
     <h3>🧪 Exercício prático (10 minutos)</h3>
     <ol class="clean">
-      <li>Crie o <code>.env</code> a partir do <code>.env.example</code> e suba o banco com <code>docker compose up -d</code>.</li>
+      <li>Crie o <code>.env</code> a partir do <code>.env.example</code>, preencha <code>JWT_SECRET_KEY</code> (o exemplo mostra como gerar) e suba o banco com <code>docker compose up -d</code>.</li>
       <li>Crie as tabelas com <code>alembic upgrade head</code> e rode a API com <code>uvicorn app.main:app --reload</code>.</li>
       <li>Abra <code>/docs</code> no endereço da API (por padrão, <code>http://127.0.0.1:8000/docs</code> com uvicorn; o projeto não define a porta).</li>
       <li>Crie um usuário em <code>/auth/register</code> e faça login em <code>/auth/login</code>.</li>
@@ -390,7 +396,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
 
 </main>
 
-<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 2b8a860.</footer>
+<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 14ec998.</footer>
 
 </body>
 </html>
