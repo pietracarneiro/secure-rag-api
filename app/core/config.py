@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     embedding_model: str = "bge-m3"
     # Abaixo disso o chunk nao e considerado parecido (medido com documentos em pt-BR).
     search_min_similarity: float = 0.55
+    # Geracao de respostas (medido em CPU: ~18 tokens/s lendo, ~6,5 tokens/s escrevendo).
+    generation_model: str = "qwen3.5:4b"
+    # Orcamento de caracteres dos trechos enviados ao modelo (~400 tokens).
+    generation_context_chars: int = 1600
+    generation_max_tokens: int = 150
+    generation_num_ctx: int = 1024
 
     model_config = SettingsConfigDict(
         env_file=".env",
