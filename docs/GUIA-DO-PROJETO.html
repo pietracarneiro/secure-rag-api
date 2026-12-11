@@ -215,6 +215,7 @@ requirements.txt ....... <span class="c">lista das bibliotecas usadas</span>
 requirements-dev.txt ... <span class="c">bibliotecas usadas só nos testes</span>
 pytest.ini ............. <span class="c">configuração do pytest (ferramenta de testes)</span>
 tests/ ................. <span class="c">testes automáticos da API</span>
+eval/ .................. <span class="c">avaliação de qualidade: documentos, perguntas e scripts de medição (usam o Ollama)</span>
 .env.example ........... <span class="c">modelo das variáveis que o .env precisa ter</span>
   </div>
 </section>
@@ -252,7 +253,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <div class="arrow">↓</div>
     <div class="step"><div class="num">4</div><div><b>Busca no banco</b>Numa só consulta: só chunks dos documentos <b>da pessoa</b>, prontos e com vetor, ordenados do mais parecido ao menos parecido.</div></div>
     <div class="arrow">↓</div>
-    <div class="step"><div class="num">5</div><div><b>Aplica o corte e responde</b>Trechos com similaridade abaixo de 0,55 são descartados. A resposta traz documento, página, trecho e similaridade (nunca o vetor). Se nada passar do corte, a lista vem vazia.</div></div>
+    <div class="step"><div class="num">5</div><div><b>Aplica o corte e responde</b>Trechos com similaridade abaixo de 0,50 são descartados. A resposta traz documento, página, trecho e similaridade (nunca o vetor). Se nada passar do corte, a lista vem vazia.</div></div>
   </div>
 
   <h3 style="margin-top:28px">E quando alguém quer uma resposta escrita?</h3>
@@ -260,7 +261,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
   <div class="flow">
     <div class="step"><div class="num">1</div><div><b>Cliente envia a pergunta</b>e o crachá (token). Só o campo <code>question</code>, de 1 a 500 caracteres. Quantos trechos usar é decisão do servidor.</div></div>
     <div class="arrow">↓</div>
-    <div class="step"><div class="num">2</div><div><b>Busca os trechos da pessoa</b>Mesmo caminho do <code>/search</code>: pergunta vira vetor, e a consulta só olha documentos de quem está logado, com o corte de 0,55.</div></div>
+    <div class="step"><div class="num">2</div><div><b>Busca os trechos da pessoa</b>Mesmo caminho do <code>/search</code>: pergunta vira vetor, e a consulta só olha documentos de quem está logado, com o corte de 0,50.</div></div>
     <div class="arrow">↓</div>
     <div class="step"><div class="num">3</div><div><b>Nada parecido? Para aqui</b>A resposta é "não encontrei isso nos seus documentos", com lista de fontes vazia. O modelo nem é chamado, porque ele inventaria algo.</div></div>
     <div class="arrow">↓</div>
@@ -457,7 +458,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <li><span class="sev mid">MÉDIO</span><b>Processamento pode ficar preso</b>. Se o servidor cair no meio, o documento permanece em <code>pending</code> ou <code>processing</code>.</li>
       <li><span class="sev mid">MÉDIO</span><b>Documento <code>ready</code> pode estar sem embeddings</b>. Se o Ollama estiver fora do ar no upload, os chunks ficam sem vetor, e ainda não há rota para gerá-los depois.</li>
       
-      <li><span class="sev low">BAIXO</span><b>O corte de 0,55 foi medido com um só PDF</b>. Um chunk que mistura vários assuntos pode ficar abaixo do corte e não aparecer, mesmo estando no documento. Vale reavaliar com mais documentos.</li>
+      <li><span class="sev low">BAIXO</span><b>O corte de 0,50 foi medido com um conjunto pequeno</b>. São 31 perguntas e 12 trechos de texto inventado (ver <code>docs/AVALIACAO.md</code>). Perguntas de assunto vizinho passam pelo corte, e quem recusa é o modelo, que nem sempre cita a fonte ou recusa com a frase combinada. Vale refazer a medição com documentos reais.</li>
       <li><span class="sev low">BAIXO</span><b>Extração de PDF imperfeita</b>. Letras decorativas podem sair separadas, palavras compostas quebradas no fim da linha perdem o hífen e PDF escaneado falha (não há OCR).</li>
     </ul>
   </div>
@@ -466,7 +467,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <h3>Ainda não existe</h3>
     <ul class="clean">
       <li><b>Streaming</b> da resposta (hoje ela vem inteira, depois de alguns segundos) e <b>histórico</b> de conversa.</li>
-      <li>Avaliação da <b>qualidade</b> das respostas.</li>
+      <li>Correção automática da <b>recusa</b> e da <b>citação ausente</b> no <code>/ask</code> (ficaram como pendência da avaliação).</li>
       <li>Rota ou rotina para <b>reprocessar</b> os chunks que ficaram sem embedding.</li>
       <li>Rota para <b>listar</b> os próprios documentos ou ver o status deles.</li>
       <li>Uso do <b>Redis</b> pelo código.</li>
@@ -492,6 +493,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <li><b>extraction.py</b>, <b>chunking.py</b>, <b>embeddings.py</b> e <b>processing.py</b>: o que acontece depois do upload.</li>
     <li><b>search/service.py</b>, <b>schemas.py</b> e <b>router.py</b>: como uma pergunta vira uma lista de trechos.</li>
     <li><b>ask/prompt.py</b>, <b>generation.py</b>, <b>schemas.py</b> e <b>router.py</b>: como os trechos viram uma resposta com fontes.</li>
+    <li><b>docs/AVALIACAO.md</b> e a pasta <b>eval/</b>: como a qualidade da busca e das respostas foi medida e por que o corte é 0,50.</li>
     <li><b>alembic/versions/</b>: como o banco foi montado.</li>
   </ol>
 
@@ -511,7 +513,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
 
 </main>
 
-<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit e6dc5c3.</footer>
+<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 788fa4f.</footer>
 
 </body>
 </html>
