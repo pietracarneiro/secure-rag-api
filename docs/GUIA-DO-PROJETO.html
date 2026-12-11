@@ -191,6 +191,7 @@ app/
 │   ├── config.py ...... <span class="c">lê o arquivo .env (segredos, endereços)</span>
 │   ├── database.py .... <span class="c">conexão com o banco de dados</span>
 │   ├── security.py .... <span class="c">senha (hash) e crachá (JWT)</span>
+│   ├── rate_limit.py .. <span class="c">a catraca: limita pedidos por minuto</span>
 │   └── deps.py ........ <span class="c">confere quem está logado</span>
 └── modules/ ........... <span class="c">cada funcionalidade tem sua pasta</span>
     ├── auth/ .......... <span class="c">usuários: login e cadastro</span>
@@ -321,6 +322,12 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <p>Tem o <code>get_current_user</code>, usado pelas rotas protegidas. Ele confere o crachá e se a conta continua ativa. Se algo falhar, responde 401.</p>
     </div>
     <div class="card">
+      <span class="tag" style="background: var(--blue)">core</span>
+      <h3>🚧 rate_limit.py</h3>
+      <p><b>Analogia:</b> a catraca do metrô: deixa passar, mas não todo mundo ao mesmo tempo.</p>
+      <p>Cada chave (IP ou usuário) tem uma fila com a hora dos últimos pedidos. Passou do limite dentro de 60 segundos, a resposta é <b>429</b> com o cabeçalho <code>Retry-After</code>. Limites por minuto: <code>/auth/login</code> 10 por IP, <code>/search</code> 30 e <code>/ask</code> 3 por usuário. Nas rotas com login, o token é conferido antes de gastar a cota.</p>
+    </div>
+    <div class="card">
       <span class="tag" style="background: var(--green)">auth</span>
       <h3>🧾 auth/models.py</h3>
       <p><b>Analogia:</b> a ficha da pessoa na tabela de usuários.</p>
@@ -421,6 +428,8 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <dt>pgvector</dt><dd>Extensão do Postgres que permite guardar essas listas numa coluna <code>vector</code> e, mais adiante, comparar uma com a outra.</dd>
       <dt>Similaridade</dt><dd>Quanto dois textos se parecem em significado, de 0 (nada a ver) a 1 (iguais). É <code>1 - distância de cosseno</code>.</dd>
       <dt>Corte mínimo</dt><dd>A similaridade mínima para um trecho aparecer na busca. Abaixo dela, o sistema prefere não devolver nada a devolver um trecho sem relação.</dd>
+      <dt>Rate limit</dt><dd>Limite de pedidos por pessoa em um período. Passou dele, a API responde 429 (<i>Too Many Requests</i>) e diz em <code>Retry-After</code> quantos segundos esperar.</dd>
+      <dt>Janela deslizante</dt><dd>Forma de contar os pedidos dos últimos N segundos a partir de agora, sem zerar tudo de uma vez a cada minuto.</dd>
       <dt>Prompt</dt><dd>O texto enviado ao modelo: as regras, os trechos numerados e a pergunta.</dd>
       <dt>Alucinação</dt><dd>Quando o modelo inventa uma resposta que soa certa. Por isso ele só recebe os trechos achados e, sem trechos, nem é chamado.</dd>
       <dt>Prompt injection</dt><dd>Texto escondido num documento tentando dar ordens ao modelo. Os trechos entram marcados como dado, e o código remove as marcas de fechamento do bloco.</dd>
@@ -441,13 +450,13 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <h3>Pontos mais importantes</h3>
     <ul class="clean">
       <li><span class="sev mid">MÉDIO</span><b>Tipo de arquivo confiado no nome</b>. Um arquivo renomeado pode passar por PDF.</li>
-      <li><span class="sev mid">MÉDIO</span><b>Login sem limite de tentativas</b>. Dá para tentar senhas à vontade.</li>
+      <li><span class="sev mid">MÉDIO</span><b>Limite de pedidos só na memória</b>. Reiniciar o servidor zera as contagens, e com vários processos cada um conta separado. O IP é o da conexão, o que ficaria errado atrás de um proxy. Não limita pedidos simultâneos, e <code>/auth/register</code> ainda não tem limite.</li>
       <li><span class="sev low">BAIXO</span><b>Cadastro revela e-mails existentes</b>. A mensagem "já cadastrado" permite descobrir contas.</li>
       <li><span class="sev low">BAIXO</span><b>Um token específico não pode ser cancelado</b> antes dos 30 minutos. Só desativar a conta bloqueia o acesso.</li>
       <li><span class="sev low">BAIXO</span><b>Chave antiga no histórico do git</b>. Ela não é mais usada e não deve ser reaproveitada.</li>
       <li><span class="sev mid">MÉDIO</span><b>Processamento pode ficar preso</b>. Se o servidor cair no meio, o documento permanece em <code>pending</code> ou <code>processing</code>.</li>
       <li><span class="sev mid">MÉDIO</span><b>Documento <code>ready</code> pode estar sem embeddings</b>. Se o Ollama estiver fora do ar no upload, os chunks ficam sem vetor, e ainda não há rota para gerá-los depois.</li>
-      <li><span class="sev mid">MÉDIO</span><b>Busca e perguntas sem limite de requisições</b>. Cada <code>/search</code> usa o Ollama por alguns segundos de CPU, e cada <code>/ask</code> por até cerca de um minuto. Hoje não há limite por pessoa.</li>
+      
       <li><span class="sev low">BAIXO</span><b>O corte de 0,55 foi medido com um só PDF</b>. Um chunk que mistura vários assuntos pode ficar abaixo do corte e não aparecer, mesmo estando no documento. Vale reavaliar com mais documentos.</li>
       <li><span class="sev low">BAIXO</span><b>Extração de PDF imperfeita</b>. Letras decorativas podem sair separadas, palavras compostas quebradas no fim da linha perdem o hífen e PDF escaneado falha (não há OCR).</li>
     </ul>
@@ -457,7 +466,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <h3>Ainda não existe</h3>
     <ul class="clean">
       <li><b>Streaming</b> da resposta (hoje ela vem inteira, depois de alguns segundos) e <b>histórico</b> de conversa.</li>
-      <li>Avaliação da <b>qualidade</b> das respostas e <b>limite de requisições</b> (Etapa 7).</li>
+      <li>Avaliação da <b>qualidade</b> das respostas.</li>
       <li>Rota ou rotina para <b>reprocessar</b> os chunks que ficaram sem embedding.</li>
       <li>Rota para <b>listar</b> os próprios documentos ou ver o status deles.</li>
       <li>Uso do <b>Redis</b> pelo código.</li>
@@ -476,6 +485,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <li><b>security.py</b>: senha e crachá.</li>
     <li><b>auth/schemas.py</b>: o que entra e o que sai da API.</li>
     <li><b>deps.py</b>: como o usuário logado é conferido.</li>
+    <li><b>rate_limit.py</b>: como o limite de pedidos funciona.</li>
     <li><b>auth/router.py</b>: as rotas de login e cadastro.</li>
     <li><b>main.py</b>: como tudo é ligado.</li>
     <li><b>documents/models.py</b> e <b>router.py</b>: o fluxo de upload.</li>
@@ -501,7 +511,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
 
 </main>
 
-<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 899e27e.</footer>
+<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit e6dc5c3.</footer>
 
 </body>
 </html>
