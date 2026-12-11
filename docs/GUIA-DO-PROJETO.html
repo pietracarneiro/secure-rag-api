@@ -164,12 +164,12 @@
     <div class="card">
       <span class="tag" style="background: var(--green)">Já funciona</span>
       <h3>📄 Upload de documentos</h3>
-      <p>Usuário logado envia um arquivo <code>.txt</code> ou <code>.pdf</code>. O sistema guarda e registra no banco.</p>
+      <p>Usuário logado envia um arquivo <code>.txt</code> ou <code>.pdf</code>. O sistema guarda o arquivo, extrai o texto e o divide em pedaços (<i>chunks</i>).</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--orange)">Ainda não existe</span>
       <h3>🤖 Busca com IA (RAG)</h3>
-      <p>O nome do projeto aponta para isso: perguntar coisas sobre os documentos. Hoje, os documentos ficam <b>parados</b> com status <code>pending</code>.</p>
+      <p>O nome do projeto aponta para isso: perguntar coisas sobre os documentos. Os chunks já são salvos, mas <b>ainda não há</b> embeddings, busca nem respostas.</p>
     </div>
   </div>
 </section>
@@ -189,7 +189,10 @@ app/
 │   └── deps.py ........ <span class="c">confere quem está logado</span>
 └── modules/ ........... <span class="c">cada funcionalidade tem sua pasta</span>
     ├── auth/ .......... <span class="c">usuários: login e cadastro</span>
-    └── documents/ ..... <span class="c">documentos: upload</span>
+    └── documents/ ..... <span class="c">documentos: upload e processamento</span>
+        ├── extraction.py .. <span class="c">tira o texto do .txt ou .pdf</span>
+        ├── chunking.py .... <span class="c">corta o texto em pedaços</span>
+        └── processing.py .. <span class="c">junta as etapas e salva no banco</span>
 alembic/ ............... <span class="c">histórico de mudanças do banco</span>
 docker-compose.yml ..... <span class="c">sobe o Postgres e o Redis</span>
 requirements.txt ....... <span class="c">lista das bibliotecas usadas</span>
@@ -216,6 +219,10 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <div class="step"><div class="num">5</div><div><b>Registra no banco</b>Cria uma linha na tabela <code>documents</code> com status <code>pending</code>.</div></div>
     <div class="arrow">↓</div>
     <div class="step"><div class="num">6</div><div><b>Responde</b>Devolve os dados do documento (sem expor o caminho interno do arquivo).</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">7</div><div><b>Processa em segundo plano</b>O status vira <code>processing</code>. O texto é extraído, limpo e cortado em chunks de até 600 caracteres, com sobreposição de até 100.</div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">8</div><div><b>Termina</b><code>ready</code>, com os chunks salvos, ou <code>failed</code>, com uma mensagem de erro (por exemplo, PDF sem texto).</div></div>
   </div>
 </section>
 
@@ -288,19 +295,37 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--purple)">documents</span>
       <h3>📑 documents/models.py</h3>
       <p><b>Analogia:</b> a ficha de cada arquivo enviado.</p>
-      <p>Guarda de quem é, o nome, o tipo, o tamanho, onde está no disco e o status.</p>
+      <p>Guarda de quem é, o nome, o tipo, o tamanho, onde está no disco, o status e o erro. Cada chunk (<code>DocumentChunk</code>) tem posição, página e texto, e é apagado junto com o documento.</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--purple)">documents</span>
       <h3>📤 documents/router.py</h3>
       <p><b>Analogia:</b> o guichê de envio com fiscal.</p>
-      <p>Confere o arquivo antes de aceitar: extensão, tipo, tamanho. Se algo falhar, apaga o arquivo que já tinha sido gravado.</p>
+      <p>Confere o arquivo antes de aceitar: extensão, tipo, tamanho. Se algo falhar, apaga o arquivo que já tinha sido gravado. No fim, agenda o processamento.</p>
+    </div>
+    <div class="card">
+      <span class="tag" style="background: var(--purple)">documents</span>
+      <h3>🔍 extraction.py</h3>
+      <p><b>Analogia:</b> quem copia o texto de um papel e passa a limpo.</p>
+      <p>Lê o texto de cada página (com a biblioteca <code>pypdf</code> no PDF) e remove sobras de espaços e quebras de linha.</p>
+    </div>
+    <div class="card">
+      <span class="tag" style="background: var(--purple)">documents</span>
+      <h3>✂️ chunking.py</h3>
+      <p><b>Analogia:</b> fichas de estudo, em que o começo de uma repete o fim da anterior.</p>
+      <p>Prefere cortar no fim de um parágrafo ou frase. Cada chunk pertence a uma única página.</p>
+    </div>
+    <div class="card">
+      <span class="tag" style="background: var(--purple)">documents</span>
+      <h3>🏭 processing.py</h3>
+      <p><b>Analogia:</b> a linha de montagem nos bastidores.</p>
+      <p>Extrai, corta, salva os chunks e atualiza o status, usando a própria sessão do banco.</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--orange)">alembic</span>
       <h3>🏗️ alembic/</h3>
       <p><b>Analogia:</b> o histórico de reformas da casa.</p>
-      <p>Cada arquivo em <code>versions/</code> cria ou altera uma parte do banco. A ordem importa: <code>users</code> vem antes de <code>documents</code>.</p>
+      <p>Cada arquivo em <code>versions/</code> cria ou altera uma parte do banco. A ordem importa: <code>users</code>, depois <code>documents</code>, depois <code>document_chunks</code>.</p>
     </div>
     <div class="card">
       <span class="tag" style="background: var(--orange)">infra</span>
@@ -312,7 +337,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <span class="tag" style="background: var(--purple)">tests</span>
       <h3>🧪 tests/</h3>
       <p><b>Analogia:</b> o fiscal que testa a máquina antes de liberar a venda.</p>
-      <p><code>conftest.py</code> prepara um banco de testes limpo a cada teste. <code>test_auth.py</code> confere cadastro, login e <code>/auth/me</code>, incluindo senhas fora da regra, conta desativada e tokens inválidos. Os testes exigem <code>TEST_DATABASE_URL</code> num banco que termina em <code>_test</code>, porque apagam tabelas.</p>
+      <p><code>conftest.py</code> prepara um banco de testes limpo a cada teste. <code>test_auth.py</code> confere cadastro, login e <code>/auth/me</code>, incluindo senhas fora da regra, conta desativada e tokens inválidos. Outros arquivos testam a extração, o corte, os chunks no banco e o processamento do upload. Os testes exigem <code>TEST_DATABASE_URL</code> num banco que termina em <code>_test</code>, porque apagam tabelas.</p>
     </div>
   </div>
 </section>
@@ -330,6 +355,9 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <dt>Migration</dt><dd>Uma mudança no banco, guardada como arquivo e aplicada em ordem.</dd>
       <dt>Hash</dt><dd>Transformação de mão única. Dá para conferir uma senha, mas não dá para voltar do hash à senha.</dd>
       <dt>JWT (token)</dt><dd>Um crachá assinado digitalmente, com quem é o usuário e até quando vale.</dd>
+      <dt>Chunk</dt><dd>Um pedaço do texto de um documento.</dd>
+      <dt>Overlap</dt><dd>O trecho repetido entre um chunk e o próximo, para não perder o sentido no corte.</dd>
+      <dt>Segundo plano</dt><dd>Trabalho feito depois que a API já respondeu (<code>BackgroundTasks</code>).</dd>
       <dt>UUID</dt><dd>Um código aleatório e único, como <code>3f2a…</code>, usado no lugar de 1, 2, 3.</dd>
       <dt>Dependência (Depends)</dt><dd>O FastAPI entrega sozinho algo que a rota precisa, como a conexão com o banco ou o usuário logado.</dd>
     </dl>
@@ -349,14 +377,15 @@ tests/ ................. <span class="c">testes automáticos da API</span>
       <li><span class="sev low">BAIXO</span><b>Cadastro revela e-mails existentes</b>. A mensagem "já cadastrado" permite descobrir contas.</li>
       <li><span class="sev low">BAIXO</span><b>Um token específico não pode ser cancelado</b> antes dos 30 minutos. Só desativar a conta bloqueia o acesso.</li>
       <li><span class="sev low">BAIXO</span><b>Chave antiga no histórico do git</b>. Ela não é mais usada e não deve ser reaproveitada.</li>
-      <li><span class="sev low">BAIXO</span><b>Poucos testes</b>. Só cobrem cadastro e login (<code>tests/test_auth.py</code>). Upload e banco ainda não têm testes.</li>
+      <li><span class="sev mid">MÉDIO</span><b>Processamento pode ficar preso</b>. Se o servidor cair no meio, o documento permanece em <code>pending</code> ou <code>processing</code>.</li>
+      <li><span class="sev low">BAIXO</span><b>Extração de PDF imperfeita</b>. Letras decorativas podem sair separadas, palavras compostas quebradas no fim da linha perdem o hífen e PDF escaneado falha (não há OCR).</li>
     </ul>
   </div>
 
   <div class="card" style="margin-top:16px">
     <h3>Ainda não existe</h3>
     <ul class="clean">
-      <li>A parte de <b>RAG</b> (processar os documentos e responder perguntas).</li>
+      <li>O restante do <b>RAG</b>: embeddings, busca e respostas com citação.</li>
       <li>Rota para <b>listar</b> os próprios documentos ou ver o status deles.</li>
       <li>Uso do <b>Redis</b> pelo código.</li>
     </ul>
@@ -377,6 +406,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
     <li><b>auth/router.py</b>: as rotas de login e cadastro.</li>
     <li><b>main.py</b>: como tudo é ligado.</li>
     <li><b>documents/models.py</b> e <b>router.py</b>: o fluxo de upload.</li>
+    <li><b>extraction.py</b>, <b>chunking.py</b> e <b>processing.py</b>: o que acontece depois do upload.</li>
     <li><b>alembic/versions/</b>: como o banco foi montado.</li>
   </ol>
 
@@ -396,7 +426,7 @@ tests/ ................. <span class="c">testes automáticos da API</span>
 
 </main>
 
-<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 14ec998.</footer>
+<footer>Guia do Projeto gerado a partir do código. Nada aqui altera o código do projeto.<br>Atualizado com base no commit 22f49a3.</footer>
 
 </body>
 </html>
