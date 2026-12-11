@@ -128,7 +128,7 @@ def test_response_has_the_expected_fields_and_no_vector(client, question_vector)
 
 def test_question_unrelated_to_documents_returns_empty_list(client):
     ana_id, ana = register_and_login(client, "ana@example.com")
-    add_document(ana_id, [("assunto diferente", 0.3)])  # abaixo do corte de 0.55
+    add_document(ana_id, [("assunto diferente", 0.3)])  # abaixo do corte padrao
 
     response = ask(client, ana)
 

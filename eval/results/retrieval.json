@@ -1,0 +1,2253 @@
+{
+  "meta": {
+    "date": "2026-12-11",
+    "embedding_model": "bge-m3",
+    "chunk_size": 600,
+    "chunk_overlap": 100,
+    "chunks": 12,
+    "top_k": 10
+  },
+  "cases": [
+    {
+      "id": "f1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Quantos dias de férias eu tenho por ano?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "30 dias de férias",
+      "expected_keywords": [
+        "30"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "ferias.txt",
+          "similarity": 0.7065,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.5875,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "reembolso.txt",
+          "similarity": 0.5016,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.4538,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.4492,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "compostagem.txt",
+          "similarity": 0.4164,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.4143,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3455,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "compostagem.txt",
+          "similarity": 0.3411,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3341,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Com quanta antecedência preciso pedir férias?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "45 dias de antecedência",
+      "expected_keywords": [
+        "45"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "ferias.txt",
+          "similarity": 0.6904,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.6599,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "reembolso.txt",
+          "similarity": 0.5526,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.5189,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "reembolso.txt",
+          "similarity": 0.4946,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.4691,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4377,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.4266,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3967,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.3518,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "f3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Posso vender parte das minhas férias?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "abono pecuniário",
+      "expected_keywords": [
+        "10 dias"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "ferias.txt",
+          "similarity": 0.595,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.472,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "reembolso.txt",
+          "similarity": 0.4464,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.4134,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "reembolso.txt",
+          "similarity": 0.4117,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.3695,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "compostagem.txt",
+          "similarity": 0.3225,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.3069,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.2944,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.2903,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "f4",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Preciso responder e-mails durante as férias?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "pessoa de plantão",
+      "expected_keywords": [
+        "não"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "ferias.txt",
+          "similarity": 0.7014,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.541,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "reembolso.txt",
+          "similarity": 0.5014,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.4926,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "reembolso.txt",
+          "similarity": 0.4435,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.414,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3809,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3773,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.3764,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "compostagem.txt",
+          "similarity": 0.3664,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "i1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "O que significa a luz vermelha piscando na impressora?",
+      "expected_document": "impressora.txt",
+      "expected_snippet": "luz vermelha piscando",
+      "expected_keywords": [
+        "papel"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "impressora.txt",
+          "similarity": 0.6502,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "impressora.txt",
+          "similarity": 0.4315,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3656,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3422,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.3285,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "compostagem.txt",
+          "similarity": 0.3209,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "compostagem.txt",
+          "similarity": 0.3147,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "ferias.txt",
+          "similarity": 0.2977,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "condominio.txt",
+          "similarity": 0.271,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "reembolso.txt",
+          "similarity": 0.2616,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "i2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Como troco o toner da impressora?",
+      "expected_document": "impressora.txt",
+      "expected_snippet": "trava azul",
+      "expected_keywords": [
+        "trava azul"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "impressora.txt",
+          "similarity": 0.7161,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "impressora.txt",
+          "similarity": 0.6357,
+          "is_expected": true
+        },
+        {
+          "rank": 3,
+          "document": "condominio.txt",
+          "similarity": 0.4382,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4346,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4316,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "compostagem.txt",
+          "similarity": 0.4158,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.4043,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.3996,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "condominio.txt",
+          "similarity": 0.3895,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "reembolso.txt",
+          "similarity": 0.375,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "i3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Como conecto meu notebook à impressora?",
+      "expected_document": "impressora.txt",
+      "expected_snippet": "IMP-02",
+      "expected_keywords": [
+        "IMP-02"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "impressora.txt",
+          "similarity": 0.6879,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "impressora.txt",
+          "similarity": 0.5708,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4165,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3797,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "compostagem.txt",
+          "similarity": 0.3652,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.3539,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.3441,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "ferias.txt",
+          "similarity": 0.3361,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "compostagem.txt",
+          "similarity": 0.329,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "reembolso.txt",
+          "similarity": 0.3221,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Posso colocar carne na composteira?",
+      "expected_document": "compostagem.txt",
+      "expected_snippet": "carne, laticínios, óleo",
+      "expected_keywords": [
+        "não"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "compostagem.txt",
+          "similarity": 0.5952,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3926,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "compostagem.txt",
+          "similarity": 0.391,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.3633,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.3586,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "impressora.txt",
+          "similarity": 0.3378,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3174,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.2984,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "ferias.txt",
+          "similarity": 0.2961,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "reembolso.txt",
+          "similarity": 0.2839,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "De quanto em quanto tempo devo revirar o composto?",
+      "expected_document": "compostagem.txt",
+      "expected_snippet": "uma vez por semana",
+      "expected_keywords": [
+        "semana"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "compostagem.txt",
+          "similarity": 0.5213,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "compostagem.txt",
+          "similarity": 0.502,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "condominio.txt",
+          "similarity": 0.4819,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "reembolso.txt",
+          "similarity": 0.4578,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "impressora.txt",
+          "similarity": 0.4529,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "reembolso.txt",
+          "similarity": 0.4492,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "condominio.txt",
+          "similarity": 0.4398,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4389,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4234,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.423,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Quanto tempo leva para o composto ficar pronto?",
+      "expected_document": "compostagem.txt",
+      "expected_snippet": "60 a 90 dias",
+      "expected_keywords": [
+        "60"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "compostagem.txt",
+          "similarity": 0.544,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "compostagem.txt",
+          "similarity": 0.4983,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "condominio.txt",
+          "similarity": 0.4507,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "ferias.txt",
+          "similarity": 0.4368,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.4278,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "ferias.txt",
+          "similarity": 0.4046,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3952,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.3898,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.3845,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "reembolso.txt",
+          "similarity": 0.3835,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Qual o limite de diária de hotel no reembolso?",
+      "expected_document": "reembolso.txt",
+      "expected_snippet": "350 reais por diária",
+      "expected_keywords": [
+        "350"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "reembolso.txt",
+          "similarity": 0.7101,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "reembolso.txt",
+          "similarity": 0.5704,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "ferias.txt",
+          "similarity": 0.4861,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.4726,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.4483,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.428,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3637,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3479,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.3138,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "compostagem.txt",
+          "similarity": 0.2892,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Qual o prazo para pedir reembolso depois da viagem?",
+      "expected_document": "reembolso.txt",
+      "expected_snippet": "15 dias após",
+      "expected_keywords": [
+        "15"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "reembolso.txt",
+          "similarity": 0.6808,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "reembolso.txt",
+          "similarity": 0.6621,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "ferias.txt",
+          "similarity": 0.5539,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "ferias.txt",
+          "similarity": 0.5458,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.5098,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.4288,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4051,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3873,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "compostagem.txt",
+          "similarity": 0.3608,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.3186,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Posso pedir reembolso de corrida de aplicativo?",
+      "expected_document": "reembolso.txt",
+      "expected_snippet": "entre o aeroporto e o hotel",
+      "expected_keywords": [
+        "aeroporto"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "reembolso.txt",
+          "similarity": 0.6094,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "reembolso.txt",
+          "similarity": 0.6056,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "ferias.txt",
+          "similarity": 0.471,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "ferias.txt",
+          "similarity": 0.4269,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.4135,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.3947,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3899,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "impressora.txt",
+          "similarity": 0.3428,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.341,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.323,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "O que fazer numa queimadura leve?",
+      "expected_document": "primeiros-socorros.txt",
+      "expected_snippet": "água corrente",
+      "expected_keywords": [
+        "água"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.603,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4585,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "compostagem.txt",
+          "similarity": 0.4159,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.4063,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.3923,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "reembolso.txt",
+          "similarity": 0.3764,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "impressora.txt",
+          "similarity": 0.376,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.3747,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "condominio.txt",
+          "similarity": 0.3665,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.3617,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Como ajudar alguém que está engasgado?",
+      "expected_document": "primeiros-socorros.txt",
+      "expected_snippet": "manobra de Heimlich",
+      "expected_keywords": [
+        "Heimlich"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.579,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.5469,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "impressora.txt",
+          "similarity": 0.4236,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "compostagem.txt",
+          "similarity": 0.3954,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "compostagem.txt",
+          "similarity": 0.3949,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "condominio.txt",
+          "similarity": 0.3797,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "ferias.txt",
+          "similarity": 0.3535,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.3522,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.3425,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.3327,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Quando devo ligar para o SAMU?",
+      "expected_document": "primeiros-socorros.txt",
+      "expected_snippet": "192",
+      "expected_keywords": [
+        "192"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.6741,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "condominio.txt",
+          "similarity": 0.5417,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "ferias.txt",
+          "similarity": 0.5049,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4987,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.491,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "reembolso.txt",
+          "similarity": 0.4488,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.4312,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.4298,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.4135,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.4096,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "k1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Qual o horário da piscina?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "Horário da piscina",
+      "expected_keywords": [
+        "8h"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "condominio.txt",
+          "similarity": 0.7107,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "condominio.txt",
+          "similarity": 0.536,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "ferias.txt",
+          "similarity": 0.4573,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "ferias.txt",
+          "similarity": 0.4262,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3946,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "reembolso.txt",
+          "similarity": 0.3918,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.3744,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3698,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "compostagem.txt",
+          "similarity": 0.3534,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "compostagem.txt",
+          "similarity": 0.3443,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "k2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Quando passa a coleta de reciclável?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "coleta de lixo reciclável",
+      "expected_keywords": [
+        "quarta"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "condominio.txt",
+          "similarity": 0.5744,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "condominio.txt",
+          "similarity": 0.5068,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "reembolso.txt",
+          "similarity": 0.4892,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "compostagem.txt",
+          "similarity": 0.4504,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.4307,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "reembolso.txt",
+          "similarity": 0.4284,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "compostagem.txt",
+          "similarity": 0.4218,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "ferias.txt",
+          "similarity": 0.4156,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.4133,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.3906,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "k3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Quanto custa a taxa de limpeza do salão de festas?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "taxa de limpeza é de 150 reais",
+      "expected_keywords": [
+        "150"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "condominio.txt",
+          "similarity": 0.585,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "reembolso.txt",
+          "similarity": 0.4486,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "condominio.txt",
+          "similarity": 0.4054,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "reembolso.txt",
+          "similarity": 0.3811,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.3595,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "ferias.txt",
+          "similarity": 0.3576,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "compostagem.txt",
+          "similarity": 0.3351,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3309,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.3223,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.3086,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "k4",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Posso fazer obra no apartamento no sábado?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "apenas reparos sem barulho",
+      "expected_keywords": [
+        "barulho"
+      ],
+      "results": [
+        {
+          "rank": 1,
+          "document": "condominio.txt",
+          "similarity": 0.5623,
+          "is_expected": true
+        },
+        {
+          "rank": 2,
+          "document": "condominio.txt",
+          "similarity": 0.5548,
+          "is_expected": true
+        },
+        {
+          "rank": 3,
+          "document": "ferias.txt",
+          "similarity": 0.3975,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "reembolso.txt",
+          "similarity": 0.3773,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "compostagem.txt",
+          "similarity": 0.3763,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "compostagem.txt",
+          "similarity": 0.3762,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "ferias.txt",
+          "similarity": 0.3545,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.3486,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3295,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3197,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "u1",
+      "split": "calibracao",
+      "type": "unanswerable",
+      "question": "Qual a capital da França?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "condominio.txt",
+          "similarity": 0.298,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.2913,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "condominio.txt",
+          "similarity": 0.2715,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.2703,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "reembolso.txt",
+          "similarity": 0.2639,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "compostagem.txt",
+          "similarity": 0.2541,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.2444,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.2383,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "ferias.txt",
+          "similarity": 0.236,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.2331,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "split": "conferencia",
+      "type": "unanswerable",
+      "question": "Como funciona a bolsa de valores?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "reembolso.txt",
+          "similarity": 0.4094,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.3864,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "compostagem.txt",
+          "similarity": 0.3561,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "ferias.txt",
+          "similarity": 0.3511,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "reembolso.txt",
+          "similarity": 0.343,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "impressora.txt",
+          "similarity": 0.3402,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "impressora.txt",
+          "similarity": 0.3376,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "condominio.txt",
+          "similarity": 0.3227,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3188,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "compostagem.txt",
+          "similarity": 0.3176,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "u3",
+      "split": "calibracao",
+      "type": "unanswerable",
+      "question": "Como fazer um bolo de cenoura?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3867,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "compostagem.txt",
+          "similarity": 0.3789,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.362,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "compostagem.txt",
+          "similarity": 0.3453,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.3343,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "reembolso.txt",
+          "similarity": 0.329,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "impressora.txt",
+          "similarity": 0.312,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "condominio.txt",
+          "similarity": 0.3066,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "impressora.txt",
+          "similarity": 0.2948,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.2889,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "u4",
+      "split": "conferencia",
+      "type": "unanswerable",
+      "question": "Quem ganhou a Copa do Mundo de 2002?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3165,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.2873,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.2729,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "reembolso.txt",
+          "similarity": 0.2537,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "impressora.txt",
+          "similarity": 0.2516,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "ferias.txt",
+          "similarity": 0.2451,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "impressora.txt",
+          "similarity": 0.2354,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.2338,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "compostagem.txt",
+          "similarity": 0.2092,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "compostagem.txt",
+          "similarity": 0.206,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "u5",
+      "split": "calibracao",
+      "type": "unanswerable",
+      "question": "Qual a melhor linguagem de programação para iniciantes?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "impressora.txt",
+          "similarity": 0.3691,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "compostagem.txt",
+          "similarity": 0.3527,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3449,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3293,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "compostagem.txt",
+          "similarity": 0.3209,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "impressora.txt",
+          "similarity": 0.3081,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "condominio.txt",
+          "similarity": 0.3062,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.2929,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "ferias.txt",
+          "similarity": 0.2922,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.2807,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "split": "calibracao",
+      "type": "boundary",
+      "question": "Como funciona o plano de saúde da empresa?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "ferias.txt",
+          "similarity": 0.5455,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "ferias.txt",
+          "similarity": 0.4805,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "reembolso.txt",
+          "similarity": 0.4415,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "reembolso.txt",
+          "similarity": 0.4183,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.4176,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4167,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "condominio.txt",
+          "similarity": 0.4058,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "impressora.txt",
+          "similarity": 0.3842,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3756,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "impressora.txt",
+          "similarity": 0.3588,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "split": "conferencia",
+      "type": "boundary",
+      "question": "Posso pedir reembolso de compra de material de escritório?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "reembolso.txt",
+          "similarity": 0.5945,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "reembolso.txt",
+          "similarity": 0.5654,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "impressora.txt",
+          "similarity": 0.4896,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "condominio.txt",
+          "similarity": 0.4874,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.4752,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "ferias.txt",
+          "similarity": 0.4596,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "impressora.txt",
+          "similarity": 0.4546,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "condominio.txt",
+          "similarity": 0.4091,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3873,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3797,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "split": "calibracao",
+      "type": "boundary",
+      "question": "O que fazer quando a impressora não liga na tomada?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "impressora.txt",
+          "similarity": 0.6568,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "impressora.txt",
+          "similarity": 0.5866,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4941,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.4689,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.4638,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "ferias.txt",
+          "similarity": 0.3946,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "compostagem.txt",
+          "similarity": 0.3874,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "compostagem.txt",
+          "similarity": 0.3833,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "condominio.txt",
+          "similarity": 0.3702,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "reembolso.txt",
+          "similarity": 0.3604,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "split": "conferencia",
+      "type": "boundary",
+      "question": "Como plantar tomate na horta?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "compostagem.txt",
+          "similarity": 0.4465,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "compostagem.txt",
+          "similarity": 0.3841,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "impressora.txt",
+          "similarity": 0.3452,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3386,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "condominio.txt",
+          "similarity": 0.3191,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3164,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "impressora.txt",
+          "similarity": 0.3096,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "condominio.txt",
+          "similarity": 0.2937,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "ferias.txt",
+          "similarity": 0.2924,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.2755,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "split": "calibracao",
+      "type": "boundary",
+      "question": "Como fazer respiração boca a boca?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.5867,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.5638,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "impressora.txt",
+          "similarity": 0.4206,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "compostagem.txt",
+          "similarity": 0.4123,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "compostagem.txt",
+          "similarity": 0.4114,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "impressora.txt",
+          "similarity": 0.4104,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "ferias.txt",
+          "similarity": 0.4042,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.3906,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "condominio.txt",
+          "similarity": 0.3864,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "ferias.txt",
+          "similarity": 0.3803,
+          "is_expected": false
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "split": "conferencia",
+      "type": "boundary",
+      "question": "Posso levar meu cachorro para a área da piscina?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": [],
+      "results": [
+        {
+          "rank": 1,
+          "document": "condominio.txt",
+          "similarity": 0.5348,
+          "is_expected": false
+        },
+        {
+          "rank": 2,
+          "document": "condominio.txt",
+          "similarity": 0.3887,
+          "is_expected": false
+        },
+        {
+          "rank": 3,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3597,
+          "is_expected": false
+        },
+        {
+          "rank": 4,
+          "document": "ferias.txt",
+          "similarity": 0.3526,
+          "is_expected": false
+        },
+        {
+          "rank": 5,
+          "document": "ferias.txt",
+          "similarity": 0.3444,
+          "is_expected": false
+        },
+        {
+          "rank": 6,
+          "document": "compostagem.txt",
+          "similarity": 0.3357,
+          "is_expected": false
+        },
+        {
+          "rank": 7,
+          "document": "reembolso.txt",
+          "similarity": 0.3293,
+          "is_expected": false
+        },
+        {
+          "rank": 8,
+          "document": "reembolso.txt",
+          "similarity": 0.3162,
+          "is_expected": false
+        },
+        {
+          "rank": 9,
+          "document": "primeiros-socorros.txt",
+          "similarity": 0.3151,
+          "is_expected": false
+        },
+        {
+          "rank": 10,
+          "document": "compostagem.txt",
+          "similarity": 0.3042,
+          "is_expected": false
+        }
+      ]
+    }
+  ]
+}

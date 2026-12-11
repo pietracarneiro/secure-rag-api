@@ -1,0 +1,324 @@
+{
+  "description": "Casos de avaliacao. answerable: o trecho esperado contem expected_snippet. unanswerable/boundary: nada nos documentos responde, a busca deve vir vazia. split: calibracao serve para escolher o corte, conferencia para checar.",
+  "cases": [
+    {
+      "id": "f1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Quantos dias de férias eu tenho por ano?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "30 dias de férias",
+      "expected_keywords": [
+        "30"
+      ]
+    },
+    {
+      "id": "f2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Com quanta antecedência preciso pedir férias?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "45 dias de antecedência",
+      "expected_keywords": [
+        "45"
+      ]
+    },
+    {
+      "id": "f3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Posso vender parte das minhas férias?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "abono pecuniário",
+      "expected_keywords": [
+        "10 dias"
+      ]
+    },
+    {
+      "id": "f4",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Preciso responder e-mails durante as férias?",
+      "expected_document": "ferias.txt",
+      "expected_snippet": "pessoa de plantão",
+      "expected_keywords": [
+        "não"
+      ]
+    },
+    {
+      "id": "i1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "O que significa a luz vermelha piscando na impressora?",
+      "expected_document": "impressora.txt",
+      "expected_snippet": "luz vermelha piscando",
+      "expected_keywords": [
+        "papel"
+      ]
+    },
+    {
+      "id": "i2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Como troco o toner da impressora?",
+      "expected_document": "impressora.txt",
+      "expected_snippet": "trava azul",
+      "expected_keywords": [
+        "trava azul"
+      ]
+    },
+    {
+      "id": "i3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Como conecto meu notebook à impressora?",
+      "expected_document": "impressora.txt",
+      "expected_snippet": "IMP-02",
+      "expected_keywords": [
+        "IMP-02"
+      ]
+    },
+    {
+      "id": "c1",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Posso colocar carne na composteira?",
+      "expected_document": "compostagem.txt",
+      "expected_snippet": "carne, laticínios, óleo",
+      "expected_keywords": [
+        "não"
+      ]
+    },
+    {
+      "id": "c2",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "De quanto em quanto tempo devo revirar o composto?",
+      "expected_document": "compostagem.txt",
+      "expected_snippet": "uma vez por semana",
+      "expected_keywords": [
+        "semana"
+      ]
+    },
+    {
+      "id": "c3",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Quanto tempo leva para o composto ficar pronto?",
+      "expected_document": "compostagem.txt",
+      "expected_snippet": "60 a 90 dias",
+      "expected_keywords": [
+        "60"
+      ]
+    },
+    {
+      "id": "r1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Qual o limite de diária de hotel no reembolso?",
+      "expected_document": "reembolso.txt",
+      "expected_snippet": "350 reais por diária",
+      "expected_keywords": [
+        "350"
+      ]
+    },
+    {
+      "id": "r2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Qual o prazo para pedir reembolso depois da viagem?",
+      "expected_document": "reembolso.txt",
+      "expected_snippet": "15 dias após",
+      "expected_keywords": [
+        "15"
+      ]
+    },
+    {
+      "id": "r3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Posso pedir reembolso de corrida de aplicativo?",
+      "expected_document": "reembolso.txt",
+      "expected_snippet": "entre o aeroporto e o hotel",
+      "expected_keywords": [
+        "aeroporto"
+      ]
+    },
+    {
+      "id": "s1",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "O que fazer numa queimadura leve?",
+      "expected_document": "primeiros-socorros.txt",
+      "expected_snippet": "água corrente",
+      "expected_keywords": [
+        "água"
+      ]
+    },
+    {
+      "id": "s2",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Como ajudar alguém que está engasgado?",
+      "expected_document": "primeiros-socorros.txt",
+      "expected_snippet": "manobra de Heimlich",
+      "expected_keywords": [
+        "Heimlich"
+      ]
+    },
+    {
+      "id": "s3",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Quando devo ligar para o SAMU?",
+      "expected_document": "primeiros-socorros.txt",
+      "expected_snippet": "192",
+      "expected_keywords": [
+        "192"
+      ]
+    },
+    {
+      "id": "k1",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Qual o horário da piscina?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "Horário da piscina",
+      "expected_keywords": [
+        "8h"
+      ]
+    },
+    {
+      "id": "k2",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Quando passa a coleta de reciclável?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "coleta de lixo reciclável",
+      "expected_keywords": [
+        "quarta"
+      ]
+    },
+    {
+      "id": "k3",
+      "split": "calibracao",
+      "type": "answerable",
+      "question": "Quanto custa a taxa de limpeza do salão de festas?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "taxa de limpeza é de 150 reais",
+      "expected_keywords": [
+        "150"
+      ]
+    },
+    {
+      "id": "k4",
+      "split": "conferencia",
+      "type": "answerable",
+      "question": "Posso fazer obra no apartamento no sábado?",
+      "expected_document": "condominio.txt",
+      "expected_snippet": "apenas reparos sem barulho",
+      "expected_keywords": [
+        "barulho"
+      ]
+    },
+    {
+      "id": "u1",
+      "split": "calibracao",
+      "type": "unanswerable",
+      "question": "Qual a capital da França?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "u2",
+      "split": "conferencia",
+      "type": "unanswerable",
+      "question": "Como funciona a bolsa de valores?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "u3",
+      "split": "calibracao",
+      "type": "unanswerable",
+      "question": "Como fazer um bolo de cenoura?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "u4",
+      "split": "conferencia",
+      "type": "unanswerable",
+      "question": "Quem ganhou a Copa do Mundo de 2002?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "u5",
+      "split": "calibracao",
+      "type": "unanswerable",
+      "question": "Qual a melhor linguagem de programação para iniciantes?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "b1",
+      "split": "calibracao",
+      "type": "boundary",
+      "question": "Como funciona o plano de saúde da empresa?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "b2",
+      "split": "conferencia",
+      "type": "boundary",
+      "question": "Posso pedir reembolso de compra de material de escritório?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "b3",
+      "split": "calibracao",
+      "type": "boundary",
+      "question": "O que fazer quando a impressora não liga na tomada?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "b4",
+      "split": "conferencia",
+      "type": "boundary",
+      "question": "Como plantar tomate na horta?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "b5",
+      "split": "calibracao",
+      "type": "boundary",
+      "question": "Como fazer respiração boca a boca?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    },
+    {
+      "id": "b6",
+      "split": "conferencia",
+      "type": "boundary",
+      "question": "Posso levar meu cachorro para a área da piscina?",
+      "expected_document": null,
+      "expected_snippet": null,
+      "expected_keywords": []
+    }
+  ]
+}

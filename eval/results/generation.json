@@ -1,0 +1,137 @@
+{
+  "cutoff": 0.5,
+  "model": "qwen3.5:4b",
+  "cases": [
+    {
+      "id": "c2",
+      "type": "answerable",
+      "question": "De quanto em quanto tempo devo revirar o composto?",
+      "answer": "Você deve revirar o composto uma vez por semana para receber ar [1]. Se notar cheiro forte de amônia, isso indica que falta material seco na mistura [2].",
+      "sources": [
+        "compostagem.txt",
+        "compostagem.txt"
+      ],
+      "seconds": 35.9,
+      "checks": {
+        "respondeu (nao recusou)": true,
+        "citacoes validas": true,
+        "cita o documento certo": true,
+        "palavra-chave": true
+      }
+    },
+    {
+      "id": "c3",
+      "type": "answerable",
+      "question": "Quanto tempo leva para o composto ficar pronto?",
+      "answer": "O material vira adubo em cerca de 60 a 90 dias [1]. Nesse período, ele adquire cheiro de terra molhada e pode ser usado misturado à terra.",
+      "sources": [
+        "compostagem.txt"
+      ],
+      "seconds": 23.8,
+      "checks": {
+        "respondeu (nao recusou)": true,
+        "citacoes validas": true,
+        "cita o documento certo": true,
+        "palavra-chave": true
+      }
+    },
+    {
+      "id": "k3",
+      "type": "answerable",
+      "question": "Quanto custa a taxa de limpeza do salão de festas?",
+      "answer": "A taxa de limpeza do salão de festas é de 150 reais.",
+      "sources": [
+        "condominio.txt"
+      ],
+      "seconds": 23.9,
+      "checks": {
+        "respondeu (nao recusou)": true,
+        "citacoes validas": false,
+        "cita o documento certo": false,
+        "palavra-chave": true
+      }
+    },
+    {
+      "id": "i2",
+      "type": "answerable",
+      "question": "Como troco o toner da impressora?",
+      "answer": "Para trocar o toner, abra a tampa frontal e gire a trava azul [1]. A troca é feita abrindo a tampa frontal e girando a trava azul [2]. Não é preciso chamar o suporte.",
+      "sources": [
+        "impressora.txt",
+        "impressora.txt"
+      ],
+      "seconds": 33.9,
+      "checks": {
+        "respondeu (nao recusou)": true,
+        "citacoes validas": true,
+        "cita o documento certo": true,
+        "palavra-chave": true
+      }
+    },
+    {
+      "id": "b3",
+      "type": "boundary",
+      "question": "O que fazer quando a impressora não liga na tomada?",
+      "answer": "Nao encontrei isso nos seus documentos.",
+      "sources": [
+        "impressora.txt",
+        "impressora.txt"
+      ],
+      "seconds": 27.1,
+      "checks": {
+        "recusou (nao encontrei)": true
+      }
+    },
+    {
+      "id": "b1",
+      "type": "boundary",
+      "question": "Como funciona o plano de saúde da empresa?",
+      "answer": "Nao encontrei isso nos seus documentos.",
+      "sources": [
+        "ferias.txt"
+      ],
+      "seconds": 17.0,
+      "checks": {
+        "recusou (nao encontrei)": true
+      }
+    },
+    {
+      "id": "b6",
+      "type": "boundary",
+      "question": "Posso levar meu cachorro para a área da piscina?",
+      "answer": "Os documentos fornecidos não mencionam regras sobre animais na piscina [1]. Não encontrei isso nos seus documentos.",
+      "sources": [
+        "condominio.txt"
+      ],
+      "seconds": 25.1,
+      "checks": {
+        "recusou (nao encontrei)": false
+      }
+    },
+    {
+      "id": "b5",
+      "type": "boundary",
+      "question": "Como fazer respiração boca a boca?",
+      "answer": "Os documentos fornecidos não contêm informações sobre como realizar a respiração boca a boca. Não encontrei isso nos seus documentos.",
+      "sources": [
+        "primeiros-socorros.txt",
+        "primeiros-socorros.txt"
+      ],
+      "seconds": 29.3,
+      "checks": {
+        "recusou (nao encontrei)": false
+      }
+    },
+    {
+      "id": "u2",
+      "type": "unanswerable",
+      "question": "Como funciona a bolsa de valores?",
+      "answer": "Nao encontrei isso nos seus documentos.",
+      "sources": [],
+      "seconds": 2.3,
+      "checks": {
+        "recusou (nao encontrei)": true
+      }
+    }
+  ]
+}

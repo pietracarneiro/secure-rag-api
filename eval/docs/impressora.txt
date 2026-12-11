@@ -1,0 +1,7 @@
+Quando a impressora do segundo andar mostra a luz vermelha piscando, quase sempre há papel preso. Desligue o aparelho, abra a tampa traseira e puxe a folha com cuidado, sempre no sentido da saída do papel, para não rasgar.
+
+Se as impressões saem com listras claras, o toner está acabando. O toner reserva fica no armário de suprimentos, e a troca é feita abrindo a tampa frontal e girando a trava azul. Não é preciso chamar o suporte.
+
+Para conectar um notebook novo, abra as configurações de impressoras, escolha adicionar impressora e digite o nome IMP-02. A senha de acesso é pedida uma única vez e fica salva.
+
+A impressora aceita papel A4 e A5. Papel mais grosso que 120 gramas pode travar a bandeja. Para etiquetas adesivas, use apenas a bandeja manual.

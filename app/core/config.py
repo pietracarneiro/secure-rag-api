@@ -12,8 +12,8 @@ class Settings(BaseSettings):
     # Ollama local, usado para gerar os embeddings. O padrao serve para o dia a dia.
     ollama_base_url: str = "http://localhost:11434"
     embedding_model: str = "bge-m3"
-    # Abaixo disso o chunk nao e considerado parecido (medido com documentos em pt-BR).
-    search_min_similarity: float = 0.55
+    # Abaixo disso o chunk nao e considerado parecido. Valor escolhido em eval/ (ver docs/AVALIACAO.md).
+    search_min_similarity: float = 0.50
     # Geracao de respostas (medido em CPU: ~18 tokens/s lendo, ~6,5 tokens/s escrevendo).
     generation_model: str = "qwen3.5:4b"
     # Orcamento de caracteres dos trechos enviados ao modelo (~400 tokens).
